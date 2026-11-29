@@ -1,0 +1,361 @@
+
+.measurements-page {
+  display: flex;
+  flex-direction: column;
+  gap: 23px;
+}
+
+.measurements-heading h2 {
+  margin: 0 0 7px;
+  color: #29251f;
+  font-size: 30px;
+}
+
+.measurements-heading > div > p:last-child {
+  color: #8a857d;
+  font-size: 13px;
+  margin: 0;
+}
+
+.measurements-eyebrow {
+  color: #806748;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  margin-bottom: 8px;
+}
+
+.measurement-info-card {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  width: fit-content;
+  min-width: 220px;
+  padding: 18px 23px;
+  background: white;
+  border: 1px solid #eeeae3;
+  border-radius: 12px;
+}
+
+.measurement-info-icon,
+.measurement-heading-icon {
+  display: grid;
+  place-items: center;
+  color: #806748;
+  background: #f4efe8;
+  border-radius: 9px;
+}
+
+.measurement-info-icon {
+  width: 46px;
+  height: 46px;
+}
+
+.measurement-info-card span {
+  color: #8a857d;
+  font-size: 12px;
+}
+
+.measurement-info-card h3 {
+  margin: 3px 0 0;
+  color: #29251f;
+  font-size: 25px;
+}
+
+.measurement-form-card,
+.measurement-history-card {
+  padding: 25px;
+  background: white;
+  border: 1px solid #eeeae3;
+  border-radius: 12px;
+}
+
+.measurement-section-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 25px;
+}
+
+.measurement-heading-icon {
+  width: 42px;
+  height: 42px;
+}
+
+.measurement-section-heading h3,
+.measurement-fields-heading h3,
+.measurement-history-heading h3 {
+  margin: 0 0 5px;
+  color: #29251f;
+  font-size: 16px;
+}
+
+.measurement-section-heading p,
+.measurement-fields-heading p,
+.measurement-history-heading p {
+  margin: 0;
+  color: #8a857d;
+  font-size: 12px;
+}
+
+.measurement-selection-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 17px;
+  margin-bottom: 20px;
+}
+
+.measurement-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.measurement-field label {
+  color: #514b43;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.measurement-field select,
+.measurement-field input {
+  width: 100%;
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 12px;
+  color: #29251f;
+  background: white;
+  border: 1px solid #e8e3da;
+  border-radius: 7px;
+  outline: none;
+  font-family: inherit;
+  font-size: 13px;
+}
+
+.measurement-field select:focus,
+.measurement-field input:focus {
+  border-color: #a58b6b;
+  box-shadow: 0 0 0 3px #80674815;
+}
+
+.selected-customer {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 13px;
+  margin: 5px 0 25px;
+  color: #806748;
+  background: #f8f5f0;
+  border-radius: 8px;
+}
+
+.selected-customer div {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.selected-customer strong {
+  color: #39342d;
+  font-size: 13px;
+}
+
+.selected-customer span {
+  color: #8a857d;
+  font-size: 11px;
+}
+
+.measurement-fields-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 15px;
+  margin-bottom: 18px;
+  color: #806748;
+  border-bottom: 1px solid #f0ede8;
+}
+
+.measurement-fields-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.measurement-input-wrapper {
+  position: relative;
+}
+
+.measurement-input-wrapper input {
+  padding-right: 42px;
+}
+
+.measurement-input-wrapper span {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #999187;
+  font-size: 11px;
+}
+
+.measurement-save-area {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding-top: 22px;
+  margin-top: 24px;
+  border-top: 1px solid #f0ede8;
+}
+
+.measurement-save-area p {
+  max-width: 450px;
+  color: #8a857d;
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+.measurement-save-area p strong {
+  color: #685238;
+}
+
+.measurement-save-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 18px;
+  color: white;
+  background: #806748;
+  border: none;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.measurement-save-button:hover {
+  background: #685238;
+}
+
+.measurement-history-heading {
+  margin-bottom: 20px;
+}
+
+.measurement-history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+
+.measurement-record {
+  padding: 17px;
+  border: 1px solid #eeeae3;
+  border-radius: 9px;
+}
+
+.measurement-record-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 15px;
+}
+
+.measurement-record-top > div {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.measurement-record-top strong {
+  color: #39342d;
+  font-size: 13px;
+}
+
+.measurement-record-top > div span {
+  color: #999187;
+  font-size: 11px;
+}
+
+.measurement-pending {
+  padding: 6px 9px;
+  color: #98713b;
+  background: #f8f0df;
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.measurement-record-values {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.measurement-record-values span {
+  padding: 8px 10px;
+  color: #746b60;
+  background: #faf9f6;
+  border-radius: 6px;
+  font-size: 11px;
+}
+
+.measurement-record-values strong {
+  color: #39342d;
+}
+
+.measurement-empty {
+  padding: 35px 15px;
+  text-align: center;
+  color: #999187;
+}
+
+.measurement-empty h3 {
+  margin: 12px 0 6px;
+  color: #39342d;
+  font-size: 15px;
+}
+
+.measurement-empty p {
+  margin: 0;
+  color: #8a857d;
+  font-size: 12px;
+}
+
+@media (max-width: 900px) {
+  .measurement-fields-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .measurement-selection-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .measurement-form-card,
+  .measurement-history-card {
+    padding: 17px;
+  }
+
+  .measurement-selection-grid,
+  .measurement-fields-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .measurement-save-area {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .measurement-save-button {
+    width: 100%;
+  }
+
+  .measurement-record-top {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
