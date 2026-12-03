@@ -5,6 +5,7 @@ import {
   Ruler,
   ClipboardCheck,
   ShoppingBag,
+  Shirt,
   Settings,
   Scissors,
   X,
@@ -18,6 +19,7 @@ const navigation = [
   { name: "Measurements", icon: Ruler },
   { name: "Verification", icon: ClipboardCheck },
   { name: "Orders", icon: ShoppingBag },
+  { name: "Garment Templates", icon: Shirt },
   { name: "Staff Management", icon: Users },
   { name: "Activity Logs", icon: Activity },
 ];
@@ -66,7 +68,8 @@ function AppSidebar({
             .filter(
               (item) =>
                 (item.name !== "Staff Management" &&
-                  item.name !== "Activity Logs") ||
+                  item.name !== "Activity Logs" &&
+                  item.name !== "Garment Templates") ||
                 user.role === "admin"
             )
             .map((item) => {

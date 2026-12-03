@@ -26,6 +26,7 @@ import {
   calculateFilteredCustomers,
 } from "./utils/dashboardAnalytics";
 import StaffManagement from "./components/StaffManagement"; 
+import GarmentTemplates from "./components/GarmentTemplates";
 import ActivityLogs from "./components/ActivityLogs";
 import SettingsPanel from "./components/SettingsPanel";
 import DashboardStats from "./layouts/DashboardStats";
@@ -621,6 +622,8 @@ handleExportPDF={() =>
     onAddFormOpened={handleOrderAddFormOpened}
     role={user.role}
   />
+) : activePage === "Garment Templates" && user.role === "admin" ? (
+  <GarmentTemplates />
 ) : activePage === "Staff Management" && user.role === "admin" ? (
   <StaffManagement />
   ) : activePage === "Activity Logs" && user.role === "admin" ? (

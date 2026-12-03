@@ -32,3 +32,8 @@ server/.env.*
 
 # macOS
 .DS_Store
+# Local uploaded garment reference images
+server/uploads/
+
+# Local backup files
+Measurement.js.backup-*

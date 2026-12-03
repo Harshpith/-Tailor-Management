@@ -1,15 +1,14 @@
 
 const mongoose = require("mongoose");
 
-// Reusable measurement field.
-// Every measurement can store inches and centimeters.
+// Reusable measurement value.
+// Every measurement stores inches and centimeters.
 const measurementValueSchema = new mongoose.Schema(
   {
     inches: {
       type: Number,
       min: [0, "Measurement cannot be negative"],
     },
-
     cm: {
       type: Number,
       min: [0, "Measurement cannot be negative"],
@@ -18,7 +17,7 @@ const measurementValueSchema = new mongoose.Schema(
   { _id: false }
 );
 
-// Shirt measurement fields
+// Shirt measurement fields — existing system
 const shirtSchema = new mongoose.Schema(
   {
     neck: measurementValueSchema,
@@ -33,7 +32,7 @@ const shirtSchema = new mongoose.Schema(
   { _id: false }
 );
 
-// Pant measurement fields
+// Pant measurement fields — existing system
 const pantSchema = new mongoose.Schema(
   {
     waist: measurementValueSchema,
@@ -44,6 +43,88 @@ const pantSchema = new mongoose.Schema(
     inseam: measurementValueSchema,
     outseam: measurementValueSchema,
     rise: measurementValueSchema,
+  },
+  { _id: false }
+);
+
+// Snapshot of a garment template's measurement field definitions.
+// This preserves the original labels and instructions for old records.
+const templateFieldSnapshotSchema = new mongoose.Schema(
+  {
+    key: {
+      type: String,
+      required: true,
+      trim: true,
+    },
+    label: {
+      type: String,
+      required: true,
+      trim: true,
+    },
+    instructions: {
+      type: String,
+      default: "",
+    },
+    required: {
+      type: Boolean,
+      default: true,
+    },
+    sortOrder: {
+      type: Number,
+      default: 0,
+    },
+  },
+  { _id: false }
+);
+
+// Snapshot of the selected garment template.
+const templateSnapshotSchema = new mongoose.Schema(
+  {
+    garmentName: {
+      type: String,
+      required: true,
+    },
+    category: {
+      type: String,
+      default: "",
+    },
+    targetGroup: {
+      type: String,
+      default: "",
+    },
+    fitType: {
+      type: String,
+      default: "Regular",
+    },
+    fields: {
+      type: [templateFieldSnapshotSchema],
+      default: [],
+    },
+  },
+  { _id: false }
+);
+
+// Actual customer measurements for dynamic garment templates.
+const customMeasurementSchema = new mongoose.Schema(
+  {
+    key: {
+      type: String,
+      required: true,
+      trim: true,
+    },
+    label: {
+      type: String,
+      required: true,
+      trim: true,
+    },
+    inches: {
+      type: Number,
+      min: [0, "Measurement cannot be negative"],
+    },
+    cm: {
+      type: Number,
+      min: [0, "Measurement cannot be negative"],
+    },
   },
   { _id: false }
 );
@@ -59,15 +140,34 @@ const measurementSchema = new mongoose.Schema(
       index: true,
     },
 
-    // Shirt measurements
+    // Existing fixed Shirt measurements
     shirt: {
       type: shirtSchema,
       default: undefined,
     },
 
-    // Pant measurements
+    // Existing fixed Pant measurements
     pant: {
       type: pantSchema,
+      default: undefined,
+    },
+
+    // New dynamic garment template reference
+    template: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "GarmentTemplate",
+      default: null,
+    },
+
+    // Preserve template details when a measurement is recorded
+    templateSnapshot: {
+      type: templateSnapshotSchema,
+      default: undefined,
+    },
+
+    // Actual measurements based on the selected template
+    customMeasurements: {
+      type: [customMeasurementSchema],
       default: undefined,
     },
 
@@ -113,7 +213,7 @@ const measurementSchema = new mongoose.Schema(
   }
 );
 
-// Automatically calculate the missing unit.
+// Automatically calculate the missing measurement unit.
 const roundToTwo = (value) =>
   Math.round(value * 100) / 100;
 
@@ -140,6 +240,7 @@ const pantFields = [
 ];
 
 measurementSchema.pre("validate", function () {
+  // Existing Shirt and Pant measurements
   const groups = [
     { data: this.shirt, fields: shirtFields },
     { data: this.pant, fields: pantFields },
@@ -153,14 +254,35 @@ measurementSchema.pre("validate", function () {
 
       if (!value) continue;
 
-      // Convert inches to centimeters
       if (value.inches != null && value.cm == null) {
         value.cm = roundToTwo(value.inches * 2.54);
       }
 
-      // Convert centimeters to inches
       if (value.cm != null && value.inches == null) {
         value.inches = roundToTwo(value.cm / 2.54);
+      }
+    }
+  }
+
+  // New dynamic garment measurements
+  if (this.customMeasurements) {
+    for (const measurement of this.customMeasurements) {
+      if (
+        measurement.inches != null &&
+        measurement.cm == null
+      ) {
+        measurement.cm = roundToTwo(
+          measurement.inches * 2.54
+        );
+      }
+
+      if (
+        measurement.cm != null &&
+        measurement.inches == null
+      ) {
+        measurement.inches = roundToTwo(
+          measurement.cm / 2.54
+        );
       }
     }
   }
