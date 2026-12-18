@@ -1,0 +1,249 @@
+/* THREAD & NEEDLE — Phase 11.6F.2 / The Fitting Room */
+
+.measurement-journey {
+  margin: 8px 0 20px;
+  padding: 18px 19px 14px;
+  overflow: hidden;
+  border: 1px solid rgba(128, 103, 72, 0.20);
+  border-radius: 14px;
+  background: linear-gradient(135deg, #fffefa 0%, #faf8f3 100%);
+  box-shadow: 0 5px 18px rgba(40, 41, 33, 0.035);
+}
+
+.measurement-journey-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.measurement-journey-emblem {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
+  place-items: center;
+  border: 1px solid rgba(128, 103, 72, 0.23);
+  border-radius: 12px;
+  background: rgba(179, 138, 92, 0.10);
+  color: #806748;
+}
+
+.measurement-journey-title {
+  min-width: 0;
+  flex: 1;
+}
+
+.measurement-journey-eyebrow {
+  display: block;
+  margin-bottom: 3px;
+  color: #806748;
+  font-size: 9px;
+  font-weight: 750;
+  letter-spacing: 0.14em;
+}
+
+.measurement-journey-title h4 {
+  margin: 0;
+  color: #282921;
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.measurement-journey-title p {
+  margin: 4px 0 0;
+  color: #8a857d;
+  font-size: 10px;
+  line-height: 1.45;
+}
+
+.measurement-journey-score {
+  display: grid;
+  flex: 0 0 auto;
+  gap: 2px;
+  text-align: right;
+}
+
+.measurement-journey-score strong {
+  color: #6b3b45;
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 21px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.measurement-journey-score span {
+  color: #999187;
+  font-size: 9px;
+}
+
+.measurement-journey-progress {
+  height: 4px;
+  margin: 15px 0 14px 52px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: #eae4da;
+}
+
+.measurement-journey-progress > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #806748, #b38a5c, #6b3b45);
+}
+
+.measurement-journey-steps {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 9px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.measurement-journey-step {
+  display: flex;
+  min-width: 0;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 9px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.52);
+}
+
+.measurement-journey-step.is-active {
+  border-color: rgba(179, 138, 92, 0.25);
+  background: rgba(179, 138, 92, 0.07);
+}
+
+.measurement-journey-step.is-complete {
+  background: rgba(107, 59, 69, 0.045);
+}
+
+.measurement-journey-step-icon {
+  display: grid;
+  width: 27px;
+  height: 27px;
+  flex: 0 0 27px;
+  place-items: center;
+  border: 1px solid rgba(40, 41, 33, 0.13);
+  border-radius: 50%;
+  background: #fffefa;
+  color: #938b7f;
+}
+
+.measurement-journey-step.is-complete .measurement-journey-step-icon {
+  border-color: rgba(107, 59, 69, 0.24);
+  background: #f3e9eb;
+  color: #6b3b45;
+}
+
+.measurement-journey-step.is-active .measurement-journey-step-icon {
+  border-color: rgba(128, 103, 72, 0.35);
+  background: #f4efe8;
+  color: #806748;
+}
+
+.measurement-journey-step-copy {
+  display: grid;
+  min-width: 0;
+  gap: 4px;
+  padding-top: 2px;
+}
+
+.measurement-journey-step-copy strong {
+  color: #514b43;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.measurement-journey-step-copy small {
+  color: #938b80;
+  font-size: 9px;
+  line-height: 1.45;
+}
+
+.measurement-journey-step-state {
+  display: none;
+}
+
+.measurement-journey-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 12px;
+  margin-top: 10px;
+  border-top: 1px solid rgba(128, 103, 72, 0.12);
+  color: #958b7e;
+  font-size: 9px;
+}
+
+.measurement-journey-footer span:last-child {
+  color: #6b3b45;
+  font-weight: 650;
+  text-align: right;
+}
+
+@media (max-width: 900px) {
+  .measurement-journey-steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .measurement-journey {
+    padding: 15px 13px 12px;
+  }
+
+  .measurement-journey-heading {
+    gap: 9px;
+  }
+
+  .measurement-journey-emblem {
+    width: 35px;
+    height: 35px;
+    flex-basis: 35px;
+  }
+
+  .measurement-journey-title h4 {
+    font-size: 14px;
+  }
+
+  .measurement-journey-score strong {
+    font-size: 18px;
+  }
+
+  .measurement-journey-progress {
+    margin-left: 44px;
+  }
+
+  .measurement-journey-steps {
+    grid-template-columns: 1fr;
+    gap: 5px;
+  }
+
+  .measurement-journey-step {
+    padding: 8px;
+  }
+
+  .measurement-journey-step-copy small {
+    font-size: 9px;
+  }
+
+  .measurement-journey-footer {
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .measurement-journey-footer span:last-child {
+    text-align: left;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .measurement-journey-progress > span {
+    transition: none;
+  }
+}

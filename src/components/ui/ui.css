@@ -1,0 +1,214 @@
+
+/* =========================================
+   THREAD & NEEDLE Ã¢â‚¬â€ REUSABLE UI COMPONENTS
+   ========================================= */
+
+/* BUTTONS */
+
+.ui-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  font-family: var(--font-sans);
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.ui-button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.ui-button-sm {
+  min-height: 34px;
+  padding: 0 12px;
+  font-size: 12px;
+}
+
+.ui-button-md {
+  min-height: 40px;
+  padding: 0 16px;
+  font-size: 13px;
+}
+
+.ui-button-lg {
+  min-height: 46px;
+  padding: 0 20px;
+  font-size: 14px;
+}
+
+.ui-button-primary {
+  background: var(--color-primary, #806748);
+  color: #fff;
+}
+
+.ui-button-primary:hover:not(:disabled) {
+  background: var(--color-primary-hover, #695237);
+}
+
+.ui-button-secondary {
+  background: #eee9e0;
+  color: #514637;
+}
+
+.ui-button-secondary:hover:not(:disabled) {
+  background: #e4ddd1;
+}
+
+.ui-button-outline {
+  background: transparent;
+  color: #806748;
+  border-color: #d8cbbb;
+}
+
+.ui-button-outline:hover:not(:disabled) {
+  background: #f5f0e9;
+}
+
+.ui-button-danger {
+  background: #a9574e;
+  color: #fff;
+}
+
+.ui-button-danger:hover:not(:disabled) {
+  background: #91463e;
+}
+
+.ui-button-ghost {
+  background: transparent;
+  color: #625f56;
+}
+
+.ui-button-ghost:hover:not(:disabled) {
+  background: #eeece6;
+}
+
+/* CARDS */
+
+.ui-card {
+  min-width: 0;
+  background: #fff;
+  border: 1px solid #e9e6df;
+  border-radius: 14px;
+  box-shadow: 0 4px 20px rgba(40, 41, 33, 0.035);
+}
+
+.ui-card-sm {
+  padding: 14px;
+}
+
+.ui-card-md {
+  padding: 20px;
+}
+
+.ui-card-lg {
+  padding: 26px;
+}
+
+/* BADGES */
+
+.ui-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: fit-content;
+  min-height: 24px;
+  padding: 4px 9px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.ui-badge-default {
+  color: #625f56;
+  background: #efeee9;
+}
+
+.ui-badge-success {
+  color: #54735a;
+  background: #edf3ed;
+}
+
+.ui-badge-warning {
+  color: #94703e;
+  background: #f8f0e3;
+}
+
+.ui-badge-danger {
+  color: #a15d54;
+  background: #f8ecea;
+}
+
+.ui-badge-info {
+  color: #526e83;
+  background: #edf2f6;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-button {
+    transition: none;
+  }
+}
+
+
+/* =========================================================
+   PHASE 11.4E Ã¢â‚¬â€ SIGNATURE ACCENT UTILITIES
+   Keep primary actions bronze; reserve Oxblood for selected
+   premium emphasis and explicitly requested signature actions.
+   ========================================================= */
+
+.ui-button-signature {
+  background: var(--color-oxblood, #6b3b45);
+  color: var(--color-oxblood-contrast, #fff);
+  border-color: rgba(107, 59, 69, 0.18);
+  box-shadow: 0 2px 7px rgba(107, 59, 69, 0.12);
+}
+
+.ui-button-signature:hover:not(:disabled) {
+  background: var(--color-oxblood-hover, #572e37);
+  box-shadow: 0 4px 12px rgba(107, 59, 69, 0.18);
+}
+
+.ui-badge-oxblood {
+  color: var(--color-oxblood, #6b3b45);
+  background: var(--color-oxblood-soft, #f3e9eb);
+  border: 1px solid var(--color-oxblood-border, #dfc8cd);
+}
+
+.signature-accent {
+  color: var(--color-oxblood, #6b3b45);
+}
+
+.signature-accent-surface {
+  color: var(--color-oxblood, #6b3b45);
+  background: var(--color-oxblood-soft, #f3e9eb);
+  border: 1px solid var(--color-oxblood-border, #dfc8cd);
+}
+
+/* Shared keyboard and selected-state refinements */
+.ui-button:focus-visible {
+  outline: 2px solid var(--color-oxblood, #6b3b45);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px var(--color-oxblood-focus, rgba(107, 59, 69, 0.24));
+}
+
+.ui-badge-oxblood {
+  font-weight: 650;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-button-signature {
+    box-shadow: none;
+  }
+}

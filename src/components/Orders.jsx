@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { motion, useReducedMotion } from "motion/react";
 import { apiFetch } from "../utils/api";
 import {
   ShoppingBag,
@@ -9,7 +10,15 @@ import {
   X,
   CalendarDays,
   IndianRupee,
+  PackageCheck,
+  Eye,
+  CheckCircle2,
+  Clock3,
+  Scissors,
+  Truck,
+  FileText,
 } from "lucide-react";
+import AtelierJourney from "./AtelierJourney";
 import "./Orders.css";
 
 const API_URL = "http://localhost:5001/api";
@@ -31,6 +40,7 @@ function getCustomerName(customer) {
 }
 
 function Orders({ autoOpenAddForm, onAddFormOpened, role }) {
+  const shouldReduceMotion = useReducedMotion();
   const [orders, setOrders] = useState([]);
 const [customers, setCustomers] = useState([]);
 const [loading, setLoading] = useState(true);
@@ -39,6 +49,15 @@ const [error, setError] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState(null);
+  const [selectedOrder, setSelectedOrder] = useState(null);
+  const [feedback, setFeedback] = useState(null);
+  const [garmentTemplates, setGarmentTemplates] = useState([]);
+
+  useEffect(() => {
+    if (!feedback) return undefined;
+    const timeoutId = window.setTimeout(() => setFeedback(null), 3600);
+    return () => window.clearTimeout(timeoutId);
+  }, [feedback]);
 
   const emptyForm = useMemo(() => ({
   customerId: "",
@@ -53,6 +72,42 @@ const [error, setError] = useState("");
 }), []);
 
   const [form, setForm] = useState(emptyForm);
+
+  useEffect(() => {
+    let isActive = true;
+
+    const loadGarmentTemplates = async () => {
+      try {
+        const response = await apiFetch(`${API_URL}/garment-templates`);
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+          throw new Error(result.message || "Unable to load garment templates.");
+        }
+
+        if (isActive) {
+          setGarmentTemplates(
+            (result.data || []).filter((template) => template.isActive !== false)
+          );
+        }
+      } catch (err) {
+        // Keep legacy garment choices available if the template service is unavailable.
+        console.error("Unable to load garment templates for Orders:", err);
+      }
+    };
+
+    loadGarmentTemplates();
+    return () => {
+      isActive = false;
+    };
+  }, []);
+
+  const garmentOptions = useMemo(() => {
+    const names = garmentTemplates
+      .map((template) => template.garmentName?.trim())
+      .filter(Boolean);
+    return [...new Set([...names, "Shirt", "Pant", "Shirt & Pant", "Other"])];
+  }, [garmentTemplates]);
 
   
 useEffect(() => {
@@ -172,6 +227,14 @@ useEffect(() => {
     setShowForm(true);
   };
 
+  const openOrderDetails = (order) => {
+    setSelectedOrder(order);
+  };
+
+  const closeOrderDetails = () => {
+    setSelectedOrder(null);
+  };
+
   const handleCustomerChange = (event) => {
     const customerId = event.target.value;
     const selectedCustomer = customers.find(
@@ -192,12 +255,12 @@ const handleSubmit = async (event) => {
   event.preventDefault();
 
   if (!form.customerId) {
-    alert("Please select a customer.");
+    setError("Please select a customer.");
     return;
   }
 
   if (form.deliveryDate < form.orderDate) {
-    alert("Delivery date cannot be earlier than the order date.");
+    setError("Delivery date cannot be earlier than the order date.");
     return;
   }
 
@@ -263,7 +326,10 @@ const handleSubmit = async (event) => {
     setEditingId(null);
     setForm(emptyForm);
 
-    alert(result.message || "Order saved successfully!");
+    setFeedback({
+      title: editingId ? "Order updated" : "Order created",
+      message: result.message || "Your order has been saved successfully.",
+    });
   } catch (err) {
     setError(err.message || "Failed to save order.");
   }
@@ -295,7 +361,10 @@ const deleteOrder = async (id) => {
       previous.filter((order) => order.id !== id)
     );
 
-    alert("Order deleted successfully!");
+    setFeedback({
+      title: "Order deleted",
+      message: "The order has been removed successfully.",
+    });
   } catch (err) {
     setError(err.message || "Failed to delete order.");
   }
@@ -311,160 +380,268 @@ const deleteOrder = async (id) => {
     });
   };
 
+  const formatCurrency = (value) =>
+    Number(value || 0).toLocaleString("en-IN", {
+      style: "currency",
+      currency: "INR",
+      maximumFractionDigits: 0,
+    });
+
+  const statusCounts = orderStatuses.reduce((counts, status) => {
+    counts[status] = orders.filter((order) => order.status === status).length;
+    return counts;
+  }, {});
+
+  const pendingDeliveryCount = orders.filter((order) => {
+    if (order.status === "Delivered" || !order.deliveryDate) return false;
+    return new Date(`${order.deliveryDate}T23:59:59`) < new Date();
+  }).length;
+
   return (
-    <div className="orders-page">
-      <div className="orders-heading">
-        <div>
-          <p className="orders-eyebrow">TAILORING WORKSPACE</p>
-          <h2>Orders Management</h2>
-          <p>Create, track, and manage customer clothing orders.</p>
+    <motion.div className="orders-page" initial={shouldReduceMotion ? false : { opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: shouldReduceMotion ? 0 : 0.3, ease: [0.22, 1, 0.36, 1] }}>
+      {feedback && (
+        <motion.div
+          className="tn-feedback-toast"
+          role="status"
+          aria-live="polite"
+          initial={shouldReduceMotion ? false : { opacity: 0, y: -10 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={shouldReduceMotion ? undefined : { opacity: 0, y: -6 }}
+          transition={{ duration: shouldReduceMotion ? 0 : 0.22 }}
+        >
+          <span className="tn-feedback-toast-icon"><CheckCircle2 size={18} /></span>
+          <span className="tn-feedback-toast-copy">
+            <strong>{feedback.title}</strong>
+            <small>{feedback.message}</small>
+          </span>
+          <button type="button" aria-label="Dismiss confirmation" onClick={() => setFeedback(null)}>
+            <X size={15} />
+          </button>
+        </motion.div>
+      )}
+      <header className="orders-hero">
+        <div className="orders-hero-copy">
+          <p className="orders-eyebrow">THREAD & NEEDLE / PRODUCTION</p>
+          <h2>Orders, thoughtfully managed.</h2>
+          <p>Keep every garment, fitting and delivery moving with clarity.</p>
         </div>
-
         <button className="orders-primary-button" onClick={openAddForm}>
-          <Plus size={17} />
-          New Order
+          <Plus size={17} strokeWidth={2.1} />
+          Create new order
         </button>
-      </div>
+      </header>
 
-    {loading && (
-      <p role="status">Loading orders and customers...</p>
-    )}
+      {loading && (
+        <div className="orders-inline-state" role="status">
+          <span className="orders-loading-dot" />
+          Loading orders and customers…
+        </div>
+      )}
 
-    {error && (
-      <p role="alert" className="orders-error">
-        {error}
-      </p>
-    )}
+      {error && (
+        <p role="alert" className="orders-error">
+          <X size={15} /> {error}
+        </p>
+      )}
 
-
-      <div className="orders-stats">
-        <div className="orders-stat-card">
-          <span className="orders-stat-icon"><ShoppingBag size={20} /></span>
-          <div>
-            <p>Total Orders</p>
+      <section className="orders-overview" aria-label="Order overview">
+        <article className="orders-stat-card orders-stat-card-primary">
+          <div className="orders-stat-topline">
+            <span className="orders-stat-icon"><ShoppingBag size={18} /></span>
+            <span className="orders-stat-index">01 / OVERVIEW</span>
+          </div>
+          <p className="orders-stat-label">Total orders</p>
+          <div className="orders-stat-value-row">
             <h3>{orders.length}</h3>
+            <span className="orders-stat-caption">All-time records</span>
           </div>
-        </div>
+        </article>
 
-        <div className="orders-stat-card">
-          <span className="orders-stat-icon"><CalendarDays size={20} /></span>
-          <div>
-            <p>Active Orders</p>
-            <h3>{orders.filter((order) => order.status !== "Delivered").length}</h3>
+        <article className="orders-stat-card">
+          <div className="orders-stat-topline">
+            <span className="orders-stat-icon orders-stat-icon-blue"><CalendarDays size={18} /></span>
+            <span className="orders-stat-index">02 / WORKFLOW</span>
           </div>
-        </div>
+          <p className="orders-stat-label">In production</p>
+          <div className="orders-stat-value-row">
+            <h3>{orders.filter((order) => order.status === "In Progress").length + statusCounts.Pending}</h3>
+            <span className="orders-stat-caption">Pending + in progress</span>
+          </div>
+        </article>
 
-        <div className="orders-stat-card">
-          <span className="orders-stat-icon"><IndianRupee size={20} /></span>
-          <div>
-            <p>Order Value</p>
-            <h3>
-              {totalRevenue.toLocaleString("en-IN", {
-                style: "currency",
-                currency: "INR",
-                maximumFractionDigits: 0,
-              })}
-            </h3>
+        <article className="orders-stat-card">
+          <div className="orders-stat-topline">
+            <span className="orders-stat-icon orders-stat-icon-green"><PackageCheck size={18} /></span>
+            <span className="orders-stat-index">03 / COMPLETION</span>
           </div>
+          <p className="orders-stat-label">Ready for collection</p>
+          <div className="orders-stat-value-row">
+            <h3>{statusCounts.Ready}</h3>
+            <span className="orders-stat-caption">Awaiting delivery</span>
+          </div>
+        </article>
+
+        <article className="orders-stat-card">
+          <div className="orders-stat-topline">
+            <span className="orders-stat-icon orders-stat-icon-gold"><IndianRupee size={18} /></span>
+            <span className="orders-stat-index">04 / VALUE</span>
+          </div>
+          <p className="orders-stat-label">Total order value</p>
+          <div className="orders-stat-value-row">
+            <h3 className="orders-stat-currency">{formatCurrency(totalRevenue)}</h3>
+            <span className="orders-stat-caption">Based on recorded orders</span>
+          </div>
+        </article>
+      </section>
+
+      {pendingDeliveryCount > 0 && (
+        <div className="orders-delivery-note">
+          <span className="orders-delivery-note-icon"><CalendarDays size={16} /></span>
+          <span><strong>{pendingDeliveryCount} overdue {pendingDeliveryCount === 1 ? "delivery" : "deliveries"}</strong> need attention. Review their delivery dates below.</span>
         </div>
-      </div>
+      )}
 
       <section className="orders-list-card">
         <div className="orders-list-heading">
           <div>
-            <h3>All Orders</h3>
-            <p>{filteredOrders.length} order records found</p>
+            <p className="orders-eyebrow">THE WORKROOM</p>
+            <h3>Order register</h3>
+            <p>A complete view of customer work, from booking to collection.</p>
           </div>
+          <div className="orders-list-meta">
+            <span className="orders-register-count">{filteredOrders.length.toString().padStart(2, "0")}</span>
+            <span>records shown</span>
+          </div>
+        </div>
 
-          <div className="orders-filters">
-            <div className="orders-search">
+        <div className="orders-toolbar">
+          <div className="orders-status-tabs" role="group" aria-label="Filter orders by status">
+            <button
+              className={statusFilter === "All" ? "is-active" : ""}
+              onClick={() => setStatusFilter("All")}
+              type="button"
+            >
+              All <span>{orders.length}</span>
+            </button>
+            {orderStatuses.map((status) => (
+              <button
+                key={status}
+                className={statusFilter === status ? "is-active" : ""}
+                onClick={() => setStatusFilter(status)}
+                type="button"
+              >
+                {status} <span>{statusCounts[status]}</span>
+              </button>
+            ))}
+          </div>
+          <div className="orders-toolbar-controls">
+            <label className="orders-search">
               <Search size={16} />
               <input
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
-                placeholder="Search customer or order ID..."
+                placeholder="Search orders, customers or garments"
+                aria-label="Search orders, customers or garments"
               />
-            </div>
-
-            <select
-              value={statusFilter}
-              onChange={(event) => setStatusFilter(event.target.value)}
-              className="orders-status-filter"
-            >
-              <option value="All">All Statuses</option>
-              {orderStatuses.map((status) => (
-                <option key={status} value={status}>{status}</option>
-              ))}
-            </select>
+              {search && (
+                <button type="button" onClick={() => setSearch("")} aria-label="Clear search">
+                  <X size={14} />
+                </button>
+              )}
+            </label>
           </div>
         </div>
 
-        {filteredOrders.length === 0 ? (
+        <div className="orders-results-line">
+          <span>Showing <strong>{filteredOrders.length}</strong> of {orders.length} orders</span>
+          <span>Sorted by newest order date</span>
+        </div>
+
+        {loading ? null : filteredOrders.length === 0 ? (
           <div className="orders-empty">
-            <ShoppingBag size={38} />
-            <h3>No orders yet</h3>
-            <p>Create your first order to start tracking customer work.</p>
-            <button className="orders-primary-button" onClick={openAddForm}>
-              <Plus size={16} />
-              Create First Order
-            </button>
+            <span className="orders-empty-icon"><ShoppingBag size={25} /></span>
+            <h3>{orders.length === 0 ? "Your workroom starts here" : "No matching orders"}</h3>
+            <p>{orders.length === 0 ? "Create the first order and keep every customer request in one place." : "Try another search term or choose a different status filter."}</p>
+            {orders.length === 0 ? (
+              <button className="orders-primary-button" onClick={openAddForm}>
+                <Plus size={16} /> Create first order
+              </button>
+            ) : (
+              <button className="orders-text-button" onClick={() => { setSearch(""); setStatusFilter("All"); }}>
+                Clear filters
+              </button>
+            )}
           </div>
         ) : (
           <div className="orders-table-wrap">
             <table className="orders-table">
               <thead>
                 <tr>
-                  <th>Order ID</th>
-                  <th>Customer</th>
-                  <th>Garment</th>
-                  <th>Order Date</th>
-                  <th>Delivery Date</th>
-                  <th>Quantity</th>
-                  <th>Total</th>
-                  <th>Status</th>
-                  <th>Actions</th>
+                  <th>ORDER</th>
+                  <th>CUSTOMER / GARMENT</th>
+                  <th>ORDERED</th>
+                  <th>DELIVERY</th>
+                  <th>QTY</th>
+                  <th>ORDER VALUE</th>
+                  <th>STATUS</th>
+                  <th><span className="sr-only">Actions</span></th>
                 </tr>
               </thead>
               <tbody>
-                {filteredOrders.map((order) => (
-                  <tr key={order.id}>
-                    <td>{order.orderId || order.id}</td>
-                    <td>{order.customerName}</td>
-                    <td>{order.garment}</td>
-                    <td>{formatDate(order.orderDate)}</td>
-                    <td>{formatDate(order.deliveryDate)}</td>
-                    <td>{order.quantity}</td>
-                    <td>
-                      {(Number(order.price) * Number(order.quantity)).toLocaleString(
-                        "en-IN",
-                        { style: "currency", currency: "INR", maximumFractionDigits: 0 }
-                      )}
-                    </td>
-                    <td>
-                      <span className={`orders-status status-${order.status.toLowerCase().replaceAll(" ", "-")}`}>
-                        {order.status}
-                      </span>
-                    </td>
-                    <td>
-                      <div className="orders-actions">
-                        <button
-                          aria-label="Edit order"
-                          onClick={() => openEditForm(order)}
-                        >
-                          <Pencil size={15} />
-                        </button>
-                        {role === "admin" && (
-  <button
-    aria-label="Delete order"
-    onClick={() => deleteOrder(order.id)}
-  >
-    <Trash2 size={15} />
-  </button>
-)}
-                      </div>
-                    </td>
-                  </tr>
-                ))}
+                {filteredOrders.map((order) => {
+                  const isOverdue = order.status !== "Delivered" && order.deliveryDate &&
+                    new Date(`${order.deliveryDate}T23:59:59`) < new Date();
+                  return (
+                    <tr key={order.id}>
+                      <td>
+                        <span className="orders-id">{order.orderId || order.id}</span>
+                      </td>
+                      <td>
+                        <div className="orders-customer-cell">
+                          <span className="orders-customer-avatar">{(order.customerName || "C").charAt(0).toUpperCase()}</span>
+                          <span>
+                            <strong>{order.customerName}</strong>
+                            <small>{order.garment}</small>
+                          </span>
+                        </div>
+                      </td>
+                      <td><span className="orders-date">{formatDate(order.orderDate)}</span></td>
+                      <td>
+                        <span className={`orders-date ${isOverdue ? "is-overdue" : ""}`}>
+                          {formatDate(order.deliveryDate)}
+                          {isOverdue && <small>Overdue</small>}
+                        </span>
+                      </td>
+                      <td><span className="orders-quantity">{String(order.quantity).padStart(2, "0")}</span></td>
+                      <td><strong className="orders-total">{formatCurrency(Number(order.price) * Number(order.quantity))}</strong></td>
+                      <td>
+                        <span className={`orders-status status-${order.status.toLowerCase().replaceAll(" ", "-")}`}>
+                          <span /> {order.status}
+                        </span>
+                      </td>
+                      <td>
+                        <div className="orders-actions">
+                          <button
+                            type="button"
+                            aria-label={`View order ${order.orderId || ""}`}
+                            title="View order details"
+                            onClick={() => openOrderDetails(order)}
+                          >
+                            <Eye size={15} />
+                          </button>
+                          <button aria-label={`Edit order ${order.orderId || ""}`} onClick={() => openEditForm(order)}>
+                            <Pencil size={15} />
+                          </button>
+                          {role === "admin" && (
+                            <button aria-label={`Delete order ${order.orderId || ""}`} onClick={() => deleteOrder(order.id)}>
+                              <Trash2 size={15} />
+                            </button>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
@@ -472,18 +649,17 @@ const deleteOrder = async (id) => {
       </section>
 
       {showForm && (
-        <div className="orders-modal-backdrop">
-          <section className="orders-modal">
+        <div className="orders-modal-backdrop" onMouseDown={(event) => {
+          if (event.target === event.currentTarget) setShowForm(false);
+        }}>
+          <section className="orders-modal" role="dialog" aria-modal="true" aria-labelledby="orders-modal-title">
             <div className="orders-modal-heading">
               <div>
-                <p className="orders-eyebrow">ORDER DETAILS</p>
-                <h3>{editingId ? "Edit Order" : "Create New Order"}</h3>
+                <p className="orders-eyebrow">WORKROOM / ORDER ENTRY</p>
+                <h3 id="orders-modal-title">{editingId ? "Refine order details" : "Create a new order"}</h3>
+                <p>Record the garment, schedule and agreed pricing.</p>
               </div>
-              <button
-                className="orders-close-button"
-                onClick={() => setShowForm(false)}
-                aria-label="Close form"
-              >
+              <button className="orders-close-button" onClick={() => setShowForm(false)} aria-label="Close form">
                 <X size={19} />
               </button>
             </div>
@@ -495,130 +671,73 @@ const deleteOrder = async (id) => {
               </div>
             ) : (
               <form onSubmit={handleSubmit} className="orders-form">
+                <div className="orders-form-section-label">01 / CUSTOMER & GARMENT</div>
                 <label>
                   Customer *
-                  <select
-                    value={form.customerId}
-                    onChange={handleCustomerChange}
-                    required={!editingId}
-                    disabled={Boolean(editingId)}
-                  >
+                  <select value={form.customerId} onChange={handleCustomerChange} required={!editingId} disabled={Boolean(editingId)}>
                     <option value="">Select a customer</option>
                     {customers.map((customer) => {
                       const id = String(customer.id || customer._id);
-                      return (
-                        <option key={id} value={id}>
-                          {getCustomerName(customer)}
-                        </option>
-                      );
+                      return <option key={id} value={id}>{getCustomerName(customer)}</option>;
                     })}
-                    {editingId && form.customerName && (
-                      <option value={form.customerId}>{form.customerName}</option>
+                    {editingId && form.customerName && <option value={form.customerId}>{form.customerName}</option>}
+                  </select>
+                </label>
+                <label>
+                  Garment type *
+                  <select name="garment" value={form.garment} onChange={updateField} required>
+                    {!garmentOptions.includes(form.garment) && form.garment && (
+                      <option value={form.garment}>{form.garment}</option>
                     )}
-                  </select>
-                </label>
-
-                <label>
-                  Garment Type *
-                  <select name="garment" value={form.garment} onChange={updateField}>
-                    <option>Shirt</option>
-                    <option>Pant</option>
-                    <option>Shirt & Pant</option>
-                    <option>Other</option>
-                  </select>
-                </label>
-
-                <div className="orders-form-grid">
-                  <label>
-                    Order Date *
-                    <input
-                      type="date"
-                      name="orderDate"
-                      value={form.orderDate}
-                      onChange={updateField}
-                      required
-                    />
-                  </label>
-
-                  <label>
-                    Delivery Date *
-                    <input
-                      type="date"
-                      name="deliveryDate"
-                      value={form.deliveryDate}
-                      onChange={updateField}
-                      min={form.orderDate}
-                      required
-                    />
-                  </label>
-
-                  <label>
-                    Quantity *
-                    <input
-                      type="number"
-                      name="quantity"
-                      min="1"
-                      value={form.quantity}
-                      onChange={updateField}
-                      required
-                    />
-                  </label>
-
-                  <label>
-                    Price per item (₹) *
-                    <input
-                      type="number"
-                      name="price"
-                      min="0"
-                      step="0.01"
-                      value={form.price}
-                      onChange={updateField}
-                      placeholder="e.g. 850"
-                      required
-                    />
-                  </label>
-                </div>
-
-                <label>
-                  Order Status
-                  <select name="status" value={form.status} onChange={updateField}>
-                    {orderStatuses.map((status) => (
-                      <option key={status}>{status}</option>
+                    {garmentOptions.map((garmentName) => (
+                      <option key={garmentName} value={garmentName}>
+                        {garmentName}
+                      </option>
                     ))}
                   </select>
                 </label>
 
+                <div className="orders-form-section-label">02 / SCHEDULE & QUANTITY</div>
+                <div className="orders-form-grid">
+                  <label>
+                    Order date *
+                    <input type="date" name="orderDate" value={form.orderDate} onChange={updateField} required />
+                  </label>
+                  <label>
+                    Delivery date *
+                    <input type="date" name="deliveryDate" value={form.deliveryDate} onChange={updateField} min={form.orderDate} required />
+                  </label>
+                  <label>
+                    Quantity *
+                    <input type="number" name="quantity" min="1" value={form.quantity} onChange={updateField} required />
+                  </label>
+                  <label>
+                    Price per item (₹) *
+                    <input type="number" name="price" min="0" step="0.01" value={form.price} onChange={updateField} placeholder="e.g. 850" required />
+                  </label>
+                </div>
+
+                <div className="orders-form-section-label">03 / PRODUCTION NOTES</div>
+                <label>
+                  Order status
+                  <select name="status" value={form.status} onChange={updateField}>
+                    {orderStatuses.map((status) => <option key={status}>{status}</option>)}
+                  </select>
+                </label>
                 <label>
                   Notes (optional)
-                  <textarea
-                    name="notes"
-                    value={form.notes}
-                    onChange={updateField}
-                    rows="3"
-                    placeholder="Add fabric, design, or special instructions..."
-                  />
+                  <textarea name="notes" value={form.notes} onChange={updateField} rows="3" placeholder="Fabric, design, fitting or special instructions…" />
                 </label>
 
                 <div className="orders-form-total">
-                  Estimated Total:{" "}
-                  <strong>
-                    {(Number(form.price || 0) * Number(form.quantity || 0)).toLocaleString(
-                      "en-IN",
-                      { style: "currency", currency: "INR", maximumFractionDigits: 2 }
-                    )}
-                  </strong>
+                  <span><small>ESTIMATED ORDER VALUE</small><strong>{formatCurrency(Number(form.price || 0) * Number(form.quantity || 0))}</strong></span>
+                  <span className="orders-total-note">Price × quantity</span>
                 </div>
 
                 <div className="orders-form-actions">
-                  <button
-                    type="button"
-                    className="orders-cancel-button"
-                    onClick={() => setShowForm(false)}
-                  >
-                    Cancel
-                  </button>
+                  <button type="button" className="orders-cancel-button" onClick={() => setShowForm(false)}>Cancel</button>
                   <button type="submit" className="orders-primary-button">
-                    {editingId ? "Save Changes" : "Create Order"}
+                    {editingId ? "Save order changes" : "Create order"} <Plus size={15} />
                   </button>
                 </div>
               </form>
@@ -626,7 +745,184 @@ const deleteOrder = async (id) => {
           </section>
         </div>
       )}
-    </div>
+
+      {selectedOrder && (
+        <div
+          className="orders-detail-backdrop"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) closeOrderDetails();
+          }}
+        >
+          <section
+            className="orders-detail-panel"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="orders-detail-title"
+          >
+            <header className="orders-detail-header">
+              <div>
+                <p className="orders-eyebrow">WORKROOM / ORDER DETAILS</p>
+                <h3 id="orders-detail-title">Order overview</h3>
+                <p className="orders-detail-reference">{selectedOrder.orderId || selectedOrder.id}</p>
+              </div>
+              <button
+                type="button"
+                className="orders-close-button"
+                onClick={closeOrderDetails}
+                aria-label="Close order details"
+              >
+                <X size={19} />
+              </button>
+            </header>
+
+            <div className="orders-detail-status-row">
+              <div>
+                <span className="orders-detail-overline">CURRENT STATUS</span>
+                <span className={`orders-status status-${selectedOrder.status.toLowerCase().replaceAll(" ", "-")}`}>
+                  <span /> {selectedOrder.status}
+                </span>
+              </div>
+              <div className="orders-detail-customer">
+                <span className="orders-customer-avatar">
+                  {(selectedOrder.customerName || "C").charAt(0).toUpperCase()}
+                </span>
+                <span>
+                  <strong>{selectedOrder.customerName || "Unknown Customer"}</strong>
+                  <small>Customer</small>
+                </span>
+              </div>
+            </div>
+
+            <AtelierJourney
+              status={selectedOrder.status}
+              orderReference={selectedOrder.orderId || selectedOrder.id}
+              shouldReduceMotion={shouldReduceMotion}
+            />
+
+            <section className="orders-detail-section">
+              <div className="orders-detail-section-heading">
+                <span className="orders-detail-section-icon"><Scissors size={16} /></span>
+                <div>
+                  <h4>Production progress</h4>
+                  <p>Current position in the order workflow</p>
+                </div>
+              </div>
+              <ol className="orders-workflow" aria-label={`Order progress: ${selectedOrder.status}`}>
+                {[
+                  { label: "Order received", description: "The customer order has been recorded.", icon: FileText },
+                  { label: "In production", description: "The garment is being prepared.", icon: Scissors },
+                  { label: "Ready for collection", description: "The garment is ready for the customer.", icon: CheckCircle2 },
+                  { label: "Delivered", description: "The order has been handed over.", icon: Truck },
+                ].map((stage, index) => {
+                  const currentIndex = orderStatuses.indexOf(selectedOrder.status);
+                  const StageIcon = stage.icon;
+                  const isComplete = index <= currentIndex;
+                  const isCurrent = index === currentIndex;
+                  return (
+                    <li
+                      key={stage.label}
+                      className={`orders-workflow-step${isComplete ? " is-complete" : ""}${isCurrent ? " is-current" : ""}`}
+                    >
+                      <span className="orders-workflow-marker"><StageIcon size={14} /></span>
+                      <span className="orders-workflow-copy">
+                        <strong>{stage.label}</strong>
+                        <small>{stage.description}</small>
+                      </span>
+                      {isCurrent && <span className="orders-workflow-current">CURRENT</span>}
+                    </li>
+                  );
+                })}
+              </ol>
+              <p className="orders-workflow-note">
+                <Clock3 size={13} />
+                This is a status-based progress view. Individual production event dates are not recorded.
+              </p>
+            </section>
+
+            <section className="orders-detail-section">
+              <div className="orders-detail-section-heading">
+                <span className="orders-detail-section-icon"><CalendarDays size={16} /></span>
+                <div>
+                  <h4>Schedule & garment</h4>
+                  <p>Recorded order specifications</p>
+                </div>
+              </div>
+              <div className="orders-detail-grid">
+                <div className="orders-detail-field">
+                  <span>GARMENT</span>
+                  <strong>{selectedOrder.garment || "—"}</strong>
+                </div>
+                <div className="orders-detail-field">
+                  <span>QUANTITY</span>
+                  <strong>{selectedOrder.quantity ?? "—"}</strong>
+                </div>
+                <div className="orders-detail-field">
+                  <span>ORDER DATE</span>
+                  <strong>{formatDate(selectedOrder.orderDate)}</strong>
+                </div>
+                <div className={`orders-detail-field${selectedOrder.status !== "Delivered" && selectedOrder.deliveryDate && new Date(`${selectedOrder.deliveryDate}T23:59:59`) < new Date() ? " is-overdue" : ""}`}>
+                  <span>DELIVERY DATE</span>
+                  <strong>{formatDate(selectedOrder.deliveryDate)}</strong>
+                  {selectedOrder.status !== "Delivered" && selectedOrder.deliveryDate && new Date(`${selectedOrder.deliveryDate}T23:59:59`) < new Date() && (
+                    <small>Overdue</small>
+                  )}
+                </div>
+              </div>
+            </section>
+
+            <section className="orders-detail-section">
+              <div className="orders-detail-section-heading">
+                <span className="orders-detail-section-icon"><IndianRupee size={16} /></span>
+                <div>
+                  <h4>Order value</h4>
+                  <p>Based on the saved unit price and quantity</p>
+                </div>
+              </div>
+              <div className="orders-detail-value">
+                <div>
+                  <span>PRICE PER ITEM</span>
+                  <strong>{formatCurrency(selectedOrder.price)}</strong>
+                </div>
+                <div>
+                  <span>QUANTITY</span>
+                  <strong>× {selectedOrder.quantity}</strong>
+                </div>
+                <div className="orders-detail-total">
+                  <span>TOTAL ORDER VALUE</span>
+                  <strong>{formatCurrency(Number(selectedOrder.price) * Number(selectedOrder.quantity))}</strong>
+                </div>
+              </div>
+            </section>
+
+            <section className="orders-detail-section orders-detail-notes">
+              <div className="orders-detail-section-heading">
+                <span className="orders-detail-section-icon"><FileText size={16} /></span>
+                <div>
+                  <h4>Production notes</h4>
+                  <p>Customer requirements and special instructions</p>
+                </div>
+              </div>
+              <p>{selectedOrder.notes?.trim() || "No additional notes were recorded for this order."}</p>
+            </section>
+
+            <footer className="orders-detail-footer">
+              <button type="button" className="orders-cancel-button" onClick={closeOrderDetails}>Close</button>
+              <button
+                type="button"
+                className="orders-primary-button"
+                onClick={() => {
+                  const orderToEdit = selectedOrder;
+                  closeOrderDetails();
+                  openEditForm(orderToEdit);
+                }}
+              >
+                <Pencil size={14} /> Edit order
+              </button>
+            </footer>
+          </section>
+        </div>
+      )}
+    </motion.div>
   );
 }
 

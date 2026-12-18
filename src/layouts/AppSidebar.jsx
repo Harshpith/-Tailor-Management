@@ -1,4 +1,3 @@
-
 import {
   LayoutDashboard,
   Users,
@@ -12,13 +11,17 @@ import {
   Activity,
   LogOut,
 } from "lucide-react";
+import "./Appshell.css";
 
-const navigation = [
+const workspaceNavigation = [
   { name: "Overview", icon: LayoutDashboard },
   { name: "Customers", icon: Users },
   { name: "Measurements", icon: Ruler },
   { name: "Verification", icon: ClipboardCheck },
   { name: "Orders", icon: ShoppingBag },
+];
+
+const administrationNavigation = [
   { name: "Garment Templates", icon: Shirt },
   { name: "Staff Management", icon: Users },
   { name: "Activity Logs", icon: Activity },
@@ -33,108 +36,115 @@ function AppSidebar({
   onNavigate,
   onLogout,
 }) {
+  const isAdmin = user?.role === "admin";
+
+  const navigate = (page) => {
+    onNavigate(page);
+    setMobileMenu(false);
+  };
+
+  const renderNavigationItem = (item) => {
+    const Icon = item.icon;
+    const isActive = activePage === item.name;
+
+    return (
+      <button
+        key={item.name}
+        type="button"
+        className={`nav-item ${isActive ? "active" : ""}`}
+        onClick={() => navigate(item.name)}
+        aria-current={isActive ? "page" : undefined}
+      >
+        <span className="nav-item-icon"><Icon size={18} strokeWidth={1.8} /></span>
+        <span className="nav-item-label">{item.name}</span>
+        {item.name === "Verification" && pendingMeasurements > 0 && (
+          <span className="nav-count" aria-label={`${pendingMeasurements} pending measurements`}>
+            {pendingMeasurements > 99 ? "99+" : pendingMeasurements}
+          </span>
+        )}
+        {isActive && <span className="nav-active-indicator" aria-hidden="true" />}
+      </button>
+    );
+  };
+
   return (
     <>
       {mobileMenu && (
-        <div
+        <button
+          type="button"
           className="mobile-overlay"
+          aria-label="Close navigation menu"
           onClick={() => setMobileMenu(false)}
         />
       )}
 
-      <aside className={`sidebar ${mobileMenu ? "sidebar-open" : ""}`}>
+      <aside
+        className={`sidebar ${mobileMenu ? "sidebar-open" : ""}`}
+        aria-label="Main navigation"
+      >
         <div className="brand">
-          <div className="brand-icon">
-            <Scissors size={23} />
-          </div>
-
-          <div>
+          <div className="brand-icon"><Scissors size={21} strokeWidth={1.8} /></div>
+          <div className="brand-copy">
             <h2>THREAD & NEEDLE</h2>
-            <span>TAILOR MANAGEMENT</span>
+            <span>ATELIER WORKSPACE</span>
           </div>
-
           <button
+            type="button"
             className="mobile-close"
+            aria-label="Close navigation menu"
             onClick={() => setMobileMenu(false)}
           >
-            <X size={20} />
+            <X size={19} />
           </button>
+        </div>
+
+        <div className="sidebar-context">
+          <span className="sidebar-context-mark" />
+          <span>YOUR WORKSPACE</span>
         </div>
 
         <div className="sidebar-label">WORKSPACE</div>
-
         <nav className="navigation">
-          {navigation
-            .filter(
-              (item) =>
-                (item.name !== "Staff Management" &&
-                  item.name !== "Activity Logs" &&
-                  item.name !== "Garment Templates") ||
-                user.role === "admin"
-            )
-            .map((item) => {
-              const Icon = item.icon;
-
-              return (
-                <button
-                  key={item.name}
-                  className={`nav-item ${
-                    activePage === item.name ? "active" : ""
-                  }`}
-                  onClick={() => onNavigate(item.name)}
-                >
-                  <Icon size={19} />
-                  <span>{item.name}</span>
-
-                  {item.name === "Verification" &&
-                    pendingMeasurements > 0 && (
-                      <span className="nav-count">
-                        {pendingMeasurements}
-                      </span>
-                    )}
-                </button>
-              );
-            })}
+          {workspaceNavigation.map(renderNavigationItem)}
         </nav>
 
-        <div className="sidebar-label management-label">
-          PREFERENCES
-        </div>
-
-        <button
-          className={`nav-item ${
-            activePage === "Settings" ? "active" : ""
-          }`}
-          onClick={() => onNavigate("Settings")}
-        >
-          <Settings size={19} />
-          <span>Settings</span>
-        </button>
+        {isAdmin && (
+          <>
+            <div className="sidebar-label management-label">MANAGEMENT</div>
+            <nav className="navigation" aria-label="Management">
+              {administrationNavigation.map(renderNavigationItem)}
+            </nav>
+          </>
+        )}
 
         <div className="sidebar-bottom">
-          <div className="tailor-card">
-            <div className="tailor-avatar">
-              <Scissors size={20} />
-            </div>
-
-            <div>
-              <strong>{user.name || "User"}</strong>
-              <span>
-                {user.role === "admin" ? "Administrator" : "Staff"}
-              </span>
-            </div>
-          </div>
-
+          <div className="sidebar-label preferences-label">PREFERENCES</div>
           <button
             type="button"
-            className="nav-item logout-button"
-            onClick={onLogout}
+            className={`nav-item ${activePage === "Settings" ? "active" : ""}`}
+            onClick={() => navigate("Settings")}
+            aria-current={activePage === "Settings" ? "page" : undefined}
           >
-            <LogOut size={19} />
-            <span>Log out</span>
+            <span className="nav-item-icon"><Settings size={18} strokeWidth={1.8} /></span>
+            <span className="nav-item-label">Settings</span>
+            {activePage === "Settings" && <span className="nav-active-indicator" aria-hidden="true" />}
           </button>
 
-          <div className="version">VERSION 1.0.0</div>
+          <div className="tailor-card">
+            <div className="tailor-avatar" aria-hidden="true"><Scissors size={17} /></div>
+            <div className="tailor-details">
+              <strong title={user?.name || "User"}>{user?.name || "User"}</strong>
+              <span>{isAdmin ? "Administrator" : "Staff member"}</span>
+            </div>
+            <span className="account-status" title="Signed in" />
+          </div>
+
+          <button type="button" className="nav-item logout-button" onClick={onLogout}>
+            <span className="nav-item-icon"><LogOut size={18} strokeWidth={1.8} /></span>
+            <span className="nav-item-label">Sign out</span>
+          </button>
+
+          <div className="version">THREAD & NEEDLE <span>·</span> V1.0.0</div>
         </div>
       </aside>
     </>

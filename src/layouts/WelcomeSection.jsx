@@ -1,5 +1,6 @@
 
 import { Plus } from "lucide-react";
+import { motion, useReducedMotion } from "motion/react";
 
 function WelcomeSection({
   formattedDay,
@@ -10,9 +11,19 @@ function WelcomeSection({
   setOpenCustomerForm,
   handleNavigation,
 }) {
+  const shouldReduceMotion = useReducedMotion();
+
   return (
-    <section className="welcome-section">
-      <div>
+    <motion.section
+      className="welcome-section"
+      initial={shouldReduceMotion ? false : { opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{
+        duration: shouldReduceMotion ? 0 : 0.4,
+        ease: "easeOut",
+      }}
+    >
+      <div className="welcome-copy">
         <span className="eyebrow">{formattedDay}</span>
 
         <h1 className="greeting-title">
@@ -26,28 +37,30 @@ function WelcomeSection({
         </p>
       </div>
 
-      <button
-        className="secondary-button"
-        onClick={() => {
-          setOpenOrderForm(true);
-          handleNavigation("Orders");
-        }}
-      >
-        <Plus size={18} />
-        New Order
-      </button>
+      <div className="welcome-actions">
+        <button
+          className="secondary-button"
+          onClick={() => {
+            setOpenOrderForm(true);
+            handleNavigation("Orders");
+          }}
+        >
+          <Plus size={18} />
+          New Order
+        </button>
 
-      <button
-        className="primary-button"
-        onClick={() => {
-          setOpenCustomerForm(true);
-          handleNavigation("Customers");
-        }}
-      >
-        <Plus size={18} />
-        Add Customer
-      </button>
-    </section>
+        <button
+          className="primary-button"
+          onClick={() => {
+            setOpenCustomerForm(true);
+            handleNavigation("Customers");
+          }}
+        >
+          <Plus size={18} />
+          Add Customer
+        </button>
+      </div>
+    </motion.section>
   );
 }
 

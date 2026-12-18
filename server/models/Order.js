@@ -17,8 +17,8 @@ const orderSchema = new mongoose.Schema(
 
     garment: {
       type: String,
-      enum: ["Shirt", "Pant", "Shirt & Pant", "Other"],
-      required: true,
+      required: [true, "Garment is required"],
+      trim: true,
     },
 
     orderDate: {

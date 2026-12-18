@@ -426,3 +426,17 @@
     padding: 12px;
   }
 }
+
+
+/* PHASE 11.4E-3 — staff workspace surfaces */
+.staff-stat-card,
+.staff-form-card,
+.staff-table-card {
+  border-color: var(--color-border);
+  transition: border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.staff-stat-card:hover,
+.staff-form-card:hover {
+  border-color: var(--color-border-hover);
+}

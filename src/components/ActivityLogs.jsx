@@ -15,12 +15,14 @@ import {
   Download,
   FileText,
 } from "lucide-react";
+import { motion, useReducedMotion } from "motion/react";
 import { apiFetch } from "../utils/api";
 import "./ActivityLogs.css";
 
 const API_URL = "http://localhost:5001/api";
 
 function ActivityLogs() {
+  const shouldReduceMotion = useReducedMotion();
   const [logs, setLogs] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -713,7 +715,7 @@ function ActivityLogs() {
   };
 
   return (
-    <section className="activity-page">
+    <motion.section className="activity-page" initial={shouldReduceMotion ? false : { opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: shouldReduceMotion ? 0 : 0.3, ease: [0.22, 1, 0.36, 1] }}>
       {/* PAGE HEADER */}
       <div className="activity-intro">
         <div>
@@ -726,34 +728,38 @@ function ActivityLogs() {
         </div>
 
         <div className="activity-header-actions">
-          <button
-            type="button"
-            className="secondary-button"
-            onClick={exportActivityLogsPDF}
-            disabled={loading || filteredLogs.length === 0}
-          >
-            <FileText size={16} />
-            Export PDF
-          </button>
+          <div className="activity-export-actions" aria-label="Export activity records">
+            <button
+              type="button"
+              className="activity-action-button activity-export-button"
+              onClick={exportActivityLogsPDF}
+              disabled={loading || filteredLogs.length === 0}
+            >
+              <FileText size={16} />
+              <span>Export PDF</span>
+            </button>
+
+            <button
+              type="button"
+              className="activity-action-button activity-export-button"
+              onClick={exportActivityLogs}
+              disabled={loading || filteredLogs.length === 0}
+            >
+              <Download size={16} />
+              <span>Export CSV</span>
+            </button>
+          </div>
 
           <button
             type="button"
-            className="secondary-button"
-            onClick={exportActivityLogs}
-            disabled={loading || filteredLogs.length === 0}
-          >
-            <Download size={16} />
-            Export CSV
-          </button>
-
-          <button
-            type="button"
-            className="secondary-button"
+            className="activity-action-button activity-refresh-button"
             onClick={fetchLogs}
             disabled={loading}
+            aria-label="Refresh activity logs"
+            title="Refresh activity logs"
           >
-            <RefreshCw size={16} />
-            Refresh
+            <RefreshCw size={16} className={loading ? "activity-refreshing" : ""} />
+            <span>Refresh</span>
           </button>
         </div>
       </div>
@@ -811,7 +817,8 @@ function ActivityLogs() {
 
         {/* SEARCH AND FILTERS */}
         <div className="activity-filters">
-          <div className="activity-search">
+          <div className="activity-filter-primary">
+            <div className="activity-search">
             <Search size={17} />
 
             <input
@@ -856,7 +863,10 @@ function ActivityLogs() {
             <option value="Deactivated">Deactivated</option>
           </select>
 
+          </div>
+
           {/* DATE FILTER */}
+          <div className="activity-date-range">
           <div className="activity-date-filter">
             <label htmlFor="activity-start-date">From</label>
             <input
@@ -904,6 +914,7 @@ function ActivityLogs() {
           >
             Clear Dates
           </button>
+          </div>
         </div>
 
         {/* LOADING, ERROR, EMPTY OR TABLE */}
@@ -1187,7 +1198,7 @@ function ActivityLogs() {
           </section>
         </div>
       )}
-    </section>
+    </motion.section>
   );
 }
 

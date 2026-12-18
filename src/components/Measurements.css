@@ -430,3 +430,306 @@
   font-size: 12px;
   line-height: 1.5;
 }
+
+/* PHASE 11.4B-2 — GUIDED MEASUREMENT ENTRY */
+.measurement-progress-panel {
+  margin: 8px 0 22px;
+  padding: 15px 17px;
+  background: #faf8f4;
+  border: 1px solid #eee7dc;
+  border-radius: 11px;
+}
+.measurement-progress-copy {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 10px;
+}
+.measurement-progress-copy > div {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+.measurement-progress-copy strong {
+  color: #40382e;
+  font-size: 11px;
+  font-weight: 650;
+}
+.measurement-progress-copy span,
+.measurement-progress-panel > small {
+  color: #958b7e;
+  font-size: 10px;
+}
+.measurement-progress-percent {
+  color: #806748 !important;
+  font-size: 12px !important;
+  font-variant-numeric: tabular-nums;
+}
+.measurement-progress-track {
+  width: 100%;
+  height: 6px;
+  overflow: hidden;
+  background: #eae4da;
+  border-radius: 999px;
+}
+.measurement-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #806748, #b38a5c);
+  border-radius: inherit;
+}
+.measurement-progress-panel > small {
+  display: block;
+  margin-top: 8px;
+}
+.measurement-entry-field {
+  min-width: 0;
+  padding: 2px;
+  border-radius: 9px;
+}
+.measurement-entry-field.has-field-error .measurement-input-wrapper input {
+  border-color: #c96b60;
+  background: #fffafa;
+  box-shadow: 0 0 0 3px rgba(185, 73, 62, .07);
+}
+.measurement-inline-error {
+  display: block;
+  margin-top: 6px;
+  color: #b5473d;
+  font-size: 10px;
+  line-height: 1.45;
+}
+.measurement-review-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin: 24px 0 0;
+  padding: 15px 16px;
+  background: #faf8f4;
+  border: 1px solid #eee7dc;
+  border-radius: 11px;
+}
+.measurement-review-strip > div {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 5px;
+}
+.measurement-review-strip span {
+  color: #9a9083;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: .35px;
+  text-transform: uppercase;
+}
+.measurement-review-strip strong {
+  overflow-wrap: anywhere;
+  color: #40382e;
+  font-size: 11px;
+  font-weight: 650;
+}
+@media (max-width: 760px) {
+  .measurement-review-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 420px) {
+  .measurement-progress-copy > div { align-items: flex-start; flex-direction: column; gap: 3px; }
+  .measurement-review-strip { gap: 13px; padding: 13px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .measurement-progress-fill { transition: none !important; }
+}
+.measurement-entry-field.has-field-error > label { color: #a84339; }
+
+/* PHASE 11.4B-2 — GUIDED MEASUREMENT LAYOUT */
+.measurement-overview-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  width: 100%;
+  align-items: stretch;
+}
+
+.measurement-overview-grid .measurement-info-card {
+  width: 100%;
+  min-width: 0;
+  min-height: 112px;
+  box-sizing: border-box;
+  padding: 17px 18px;
+  border-radius: 13px;
+}
+
+.measurement-overview-grid .measurement-info-card > div:last-child {
+  min-width: 0;
+}
+
+.measurement-overview-grid .measurement-info-card h3 {
+  font-size: 24px;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+
+.measurement-overview-grid .measurement-info-card small {
+  display: block;
+  margin-top: 6px;
+  color: #9a9083;
+  font-size: 10px;
+  line-height: 1.45;
+}
+
+.measurement-info-icon-pending {
+  color: #a17a43;
+  background: #f8f1e5;
+}
+
+.measurement-info-icon-approved {
+  color: #63816d;
+  background: #edf4ee;
+}
+
+.measurement-field-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.measurement-field-group {
+  min-width: 0;
+  padding: 17px 18px 19px;
+  background: #fdfcf9;
+  border: 1px solid #f0ebe3;
+  border-radius: 12px;
+}
+
+.measurement-field-group-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  padding-bottom: 14px;
+  margin-bottom: 17px;
+  border-bottom: 1px solid #eee8df;
+}
+
+.measurement-field-group-heading h4 {
+  margin: 0 0 5px;
+  color: #40382e;
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.measurement-field-group-heading p {
+  margin: 0;
+  color: #958b7e;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.measurement-field-group-heading > span {
+  flex: 0 0 auto;
+  padding: 5px 9px;
+  color: #806748;
+  background: #f3eee6;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.measurement-field-group .measurement-fields-grid {
+  gap: 19px 17px;
+}
+
+.measurement-entry-field label {
+  line-height: 1.4;
+}
+
+.measurement-entry-field .measurement-input-wrapper input {
+  min-height: 43px;
+  transition: border-color 160ms ease, box-shadow 160ms ease, background 160ms ease;
+}
+
+.measurement-entry-field .measurement-input-wrapper input:focus-visible {
+  border-color: #a58b6b;
+  box-shadow: 0 0 0 3px rgba(128, 103, 72, 0.12);
+}
+
+.measurement-review-strip {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.measurement-review-strip .measurement-ready-text {
+  color: #54745e;
+}
+
+.measurement-review-strip .measurement-incomplete-text {
+  color: #9a7441;
+}
+
+.measurement-save-button:focus-visible {
+  outline: 3px solid rgba(128, 103, 72, 0.25);
+  outline-offset: 3px;
+}
+
+.measurement-save-button:disabled {
+  opacity: 0.58;
+  cursor: not-allowed;
+}
+
+@media (max-width: 1100px) {
+  .measurement-overview-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .measurement-review-strip {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .measurement-overview-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .measurement-overview-grid .measurement-info-card {
+    min-height: 102px;
+    padding: 14px;
+    gap: 11px;
+  }
+
+  .measurement-field-group {
+    padding: 14px;
+  }
+
+  .measurement-review-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 480px) {
+  .measurement-overview-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .measurement-field-group-heading {
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  .measurement-field-group-heading > span {
+    align-self: flex-start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .measurement-entry-field .measurement-input-wrapper input {
+    transition: none;
+  }
+}
+
+
+/* PHASE 11.4E-2 — signature form interaction */
+.measurement-field select:focus, .measurement-field input:focus, .measurement-input-wrapper input:focus { border-color: #9b6b75; outline: 0; box-shadow: 0 0 0 3px rgba(107, 59, 69, 0.10); }
+.measurement-entry-field:focus-within > label { color: #6b3b45; }

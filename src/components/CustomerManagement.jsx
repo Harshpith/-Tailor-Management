@@ -1,6 +1,5 @@
-
-import { useEffect, useState } from "react";
-import { apiFetch } from "../utils/api";
+import { useEffect, useMemo, useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
   Users,
   Plus,
@@ -12,12 +11,20 @@ import {
   Mail,
   MapPin,
   Save,
-  Eye
+  Eye,
+  ArrowUpDown,
+  UserRound,
+  CalendarDays,
+  Ruler,
+  FileText,
+  ChevronDown,
 } from "lucide-react";
 
+import { apiFetch } from "../utils/api";
 import "./CustomerManagement.css";
 
 const API_URL = "http://localhost:5001/api/customers";
+const MEASUREMENTS_URL = "http://localhost:5001/api/measurements/customer";
 
 const emptyForm = {
   name: "",
@@ -26,16 +33,14 @@ const emptyForm = {
   address: "",
   notes: "",
 };
-const formatMeasurementLabel = (label) => {
-  return label
+
+const formatMeasurementLabel = (label) =>
+  label
     .replace(/([A-Z])/g, " $1")
     .replace(/^./, (letter) => letter.toUpperCase());
-};
 
 const formatMeasurementValue = (value) => {
-  if (value === null || value === undefined || value === "") {
-    return "—";
-  }
+  if (value === null || value === undefined || value === "") return "—";
 
   if (typeof value === "object") {
     const inches = value.inches;
@@ -50,8 +55,36 @@ const formatMeasurementValue = (value) => {
 
   return String(value);
 };
-function CustomerManagement({ autoOpenAddForm, onAddFormOpened, role = "staff" }) {
+
+const formatDate = (date) => {
+  if (!date) return "—";
+
+  return new Date(date).toLocaleDateString("en-IN", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  });
+};
+
+const getInitials = (name = "") =>
+  name
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0].toUpperCase())
+    .join("") || "C";
+
+const getStatusClass = (status = "Pending") =>
+  `customer-status-${status.toLowerCase().replace(/\s+/g, "-")}`;
+
+function CustomerManagement({
+  autoOpenAddForm,
+  onAddFormOpened,
+  role = "staff",
+}) {
   const isAdmin = role === "admin";
+  const shouldReduceMotion = useReducedMotion();
   const [customers, setCustomers] = useState([]);
   const [search, setSearch] = useState("");
   const [sortOrder, setSortOrder] = useState("newest");
@@ -62,12 +95,10 @@ function CustomerManagement({ autoOpenAddForm, onAddFormOpened, role = "staff" }
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [selectedCustomer, setSelectedCustomer] = useState(null);
-const [customerMeasurements, setCustomerMeasurements] = useState([]);
-const [profileLoading, setProfileLoading] = useState(false);
-const [profileError, setProfileError] = useState("");
+  const [customerMeasurements, setCustomerMeasurements] = useState([]);
+  const [profileLoading, setProfileLoading] = useState(false);
+  const [profileError, setProfileError] = useState("");
 
-
-  // Fetch customers from MongoDB when the page loads.
   const fetchCustomers = async () => {
     try {
       setLoading(true);
@@ -88,62 +119,58 @@ const [profileError, setProfileError] = useState("");
     }
   };
 
- useEffect(() => {
-  let isMounted = true;
+  useEffect(() => {
+    let isMounted = true;
 
-  const loadCustomers = async () => {
-    try {
-      const response = await apiFetch(API_URL);
-      const result = await response.json();
+    const loadCustomers = async () => {
+      try {
+        const response = await apiFetch(API_URL);
+        const result = await response.json();
 
-      if (!response.ok || !result.success) {
-        throw new Error(result.message || "Unable to fetch customers.");
+        if (!response.ok || !result.success) {
+          throw new Error(result.message || "Unable to fetch customers.");
+        }
+
+        if (isMounted) setCustomers(result.data || []);
+      } catch (err) {
+        if (isMounted) {
+          setError(err.message || "Could not connect to the server.");
+        }
+      } finally {
+        if (isMounted) setLoading(false);
       }
+    };
 
-      if (isMounted) {
-        setCustomers(result.data || []);
-      }
-    } catch (err) {
-      if (isMounted) {
-        setError(err.message || "Could not connect to the server.");
-      }
-    } finally {
-      if (isMounted) {
-        setLoading(false);
-      }
-    }
-  };
+    loadCustomers();
 
-  loadCustomers();
+    return () => {
+      isMounted = false;
+    };
+  }, []);
 
-  return () => {
-    isMounted = false;
-  };
-}, []);
-
-  // Open the form for a new customer.
   const handleAdd = () => {
     setEditingId(null);
     setFormData(emptyForm);
     setError("");
     setShowForm(true);
   };
-  
+
   useEffect(() => {
-  if (!autoOpenAddForm) return;
+    if (!autoOpenAddForm) return undefined;
 
-  const timer = setTimeout(() => {
-    handleAdd();
-    onAddFormOpened?.();
-  }, 0);
+    const timer = setTimeout(() => {
+      setEditingId(null);
+      setFormData(emptyForm);
+      setError("");
+      setShowForm(true);
+      onAddFormOpened?.();
+    }, 0);
 
-  return () => clearTimeout(timer);
-}, [autoOpenAddForm, onAddFormOpened]);
+    return () => clearTimeout(timer);
+  }, [autoOpenAddForm, onAddFormOpened]);
 
-  // Open the form with existing customer details.
   const handleEdit = (customer) => {
     setEditingId(customer._id);
-
     setFormData({
       name: customer.name || "",
       phone: customer.phone || "",
@@ -151,22 +178,16 @@ const [profileError, setProfileError] = useState("");
       address: customer.address || "",
       notes: customer.notes || "",
     });
-
     setError("");
     setShowForm(true);
+    setSelectedCustomer(null);
   };
 
-  // Update form fields.
   const handleChange = (event) => {
     const { name, value } = event.target;
-
-    setFormData((previous) => ({
-      ...previous,
-      [name]: value,
-    }));
+    setFormData((previous) => ({ ...previous, [name]: value }));
   };
 
-  // Add a new customer or update an existing customer.
   const handleSubmit = async (event) => {
     event.preventDefault();
 
@@ -174,17 +195,12 @@ const [profileError, setProfileError] = useState("");
       setSaving(true);
       setError("");
 
-      const url = editingId
-        ? `${API_URL}/${editingId}`
-        : API_URL;
-
+      const url = editingId ? `${API_URL}/${editingId}` : API_URL;
       const method = editingId ? "PUT" : "POST";
 
       const response = await apiFetch(url, {
         method,
-        headers: {
-          "Content-Type": "application/json",
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(formData),
       });
 
@@ -195,7 +211,6 @@ const [profileError, setProfileError] = useState("");
       }
 
       await fetchCustomers();
-
       setFormData(emptyForm);
       setEditingId(null);
       setShowForm(false);
@@ -206,12 +221,10 @@ const [profileError, setProfileError] = useState("");
     }
   };
 
-  // Delete a customer from MongoDB.
   const handleDelete = async (id) => {
     const confirmed = window.confirm(
-      "Are you sure you want to delete this customer?"
+      "Are you sure you want to delete this customer?",
     );
-
     if (!confirmed) return;
 
     try {
@@ -220,501 +233,454 @@ const [profileError, setProfileError] = useState("");
       const response = await apiFetch(`${API_URL}/${id}`, {
         method: "DELETE",
       });
-
       const result = await response.json();
 
       if (!response.ok || !result.success) {
         throw new Error(result.message || "Unable to delete customer.");
       }
 
+      if (selectedCustomer?._id === id) setSelectedCustomer(null);
       await fetchCustomers();
     } catch (err) {
       setError(err.message || "Could not delete customer.");
     }
   };
-  // Open a customer's profile and load their measurement history.
-const handleViewProfile = async (customer) => {
-  setSelectedCustomer(customer);
-  setCustomerMeasurements([]);
-  setProfileError("");
-  setProfileLoading(true);
 
-  try {
-    const response = await apiFetch(
-      `http://localhost:5001/api/measurements/customer/${customer._id}`
-    );
+  const handleViewProfile = async (customer) => {
+    setSelectedCustomer(customer);
+    setCustomerMeasurements([]);
+    setProfileError("");
+    setProfileLoading(true);
 
-    const result = await response.json();
-
-    if (!response.ok || !result.success) {
-      throw new Error(
-        result.message || "Unable to load measurement history."
+    try {
+      const response = await apiFetch(
+        `${MEASUREMENTS_URL}/${customer._id}`,
       );
+      const result = await response.json();
+
+      if (!response.ok || !result.success) {
+        throw new Error(
+          result.message || "Unable to load measurement history.",
+        );
+      }
+
+      setCustomerMeasurements(result.data || []);
+    } catch (err) {
+      setProfileError(err.message || "Could not load customer profile.");
+    } finally {
+      setProfileLoading(false);
     }
+  };
 
-    setCustomerMeasurements(result.data || []);
-  } catch (err) {
-    setProfileError(err.message || "Could not load customer profile.");
-  } finally {
-    setProfileLoading(false);
-  }
-};
-
-  // Search by customer name, phone number or MongoDB ID.
-  
-const filteredCustomers = customers
-  .filter((customer) => {
+  const filteredCustomers = useMemo(() => {
     const query = search.toLowerCase();
 
-    return (
-      customer.name.toLowerCase().includes(query) ||
-      customer.phone.includes(query) ||
-      customer._id.toLowerCase().includes(query)
-    );
-  })
-  .sort((a, b) => {
-    const dateA = new Date(a.createdAt || 0).getTime();
-    const dateB = new Date(b.createdAt || 0).getTime();
+    return customers
+      .filter((customer) => {
+        const name = (customer.name || "").toLowerCase();
+        const phone = customer.phone || "";
+        const id = (customer._id || "").toLowerCase();
 
-    return sortOrder === "newest"
-      ? dateB - dateA
-      : dateA - dateB;
-  });
+        return (
+          name.includes(query) ||
+          phone.includes(query) ||
+          id.includes(query)
+        );
+      })
+      .sort((a, b) => {
+        const dateA = new Date(a.createdAt || 0).getTime();
+        const dateB = new Date(b.createdAt || 0).getTime();
 
+        return sortOrder === "newest" ? dateB - dateA : dateA - dateB;
+      });
+  }, [customers, search, sortOrder]);
 
-  const formatDate = (date) => {
-    if (!date) return "—";
+  const closeForm = () => {
+    setShowForm(false);
+    setEditingId(null);
+    setFormData(emptyForm);
+  };
 
-    return new Date(date).toLocaleDateString("en-IN", {
-      day: "2-digit",
-      month: "short",
-      year: "numeric",
-    });
+  const closeProfile = () => {
+    setSelectedCustomer(null);
+    setCustomerMeasurements([]);
+    setProfileError("");
   };
 
   return (
-    <div className="customer-management">
-      <div className="customer-heading">
-        <div>
-          <p className="customer-eyebrow">CUSTOMER DIRECTORY</p>
-          <h2>Customers</h2>
-          <p>Manage your customer information in one place.</p>
+    <motion.div
+      className="customer-management"
+      initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: shouldReduceMotion ? 0 : 0.32, ease: "easeOut" }}
+    >
+      <header className="customer-heading">
+        <div className="customer-heading-copy">
+          <p className="customer-eyebrow">CLIENT RELATIONSHIPS</p>
+          <h1>Customer directory</h1>
+          <p>Every fitting, detail and relationship in one considered space.</p>
         </div>
 
-        <button
+        <motion.button
           className="customer-add-button"
           onClick={handleAdd}
           type="button"
+          whileHover={shouldReduceMotion ? undefined : { y: -2 }}
+          whileTap={shouldReduceMotion ? undefined : { scale: 0.98 }}
         >
-          <Plus size={18} />
-          Add Customer
-        </button>
-      </div>
+          <Plus size={17} />
+          Add customer
+        </motion.button>
+      </header>
 
-      <div className="customer-summary">
-        <div className="customer-summary-icon">
-          <Users size={23} />
-        </div>
-
-        <div>
-          <span>Total Customers</span>
-          <h3>{customers.length}</h3>
-        </div>
-      </div>
-
-      {error && (
-        <div className="customer-error">
-          {error}
-        </div>
-      )}
-      {selectedCustomer && (
-  <section className="customer-profile-card">
-    <div className="customer-profile-heading">
-      <div>
-        <p className="customer-eyebrow">CUSTOMER PROFILE</p>
-        <h3>{selectedCustomer.name}</h3>
-        <p>
-          Customer ID: CUS-
-          {selectedCustomer._id.slice(-6).toUpperCase()}
-        </p>
-      </div>
-
-      <button
-        type="button"
-        className="customer-close-button"
-        onClick={() => {
-          setSelectedCustomer(null);
-          setCustomerMeasurements([]);
-          setProfileError("");
-        }}
-      >
-        <X size={20} />
-      </button>
-    </div>
-
-    <div className="customer-profile-details">
-      <p><strong>Phone:</strong> {selectedCustomer.phone || "—"}</p>
-      <p><strong>Email:</strong> {selectedCustomer.email || "—"}</p>
-      <p><strong>Address:</strong> {selectedCustomer.address || "—"}</p>
-      <p><strong>Registered:</strong> {formatDate(selectedCustomer.createdAt)}</p>
-      {selectedCustomer.notes && (
-        <p><strong>Notes:</strong> {selectedCustomer.notes}</p>
-      )}
-    </div>
-
-    <div className="customer-profile-history">
-      <h3>Measurement History</h3>
-
-      {profileLoading ? (
-        <p>Loading measurement history...</p>
-      ) : profileError ? (
-        <div className="customer-error">{profileError}</div>
-      ) : customerMeasurements.length === 0 ? (
-        <p>No measurement records found for this customer.</p>
-      ) : (
-        customerMeasurements.map((measurement) => (
-          <div className="customer-measurement-card" key={measurement._id}>
-            <div className="customer-measurement-heading">
-              <div>
-                <strong>
-                  Measurement — {formatDate(measurement.createdAt)}
-                </strong>
-                <p>Version: {measurement.version || 1}</p>
-              </div>
-
-              <span
-                className={`customer-status customer-status-${(
-                  measurement.status || "Pending"
-                ).toLowerCase()}`}
-              >
-                {measurement.status || "Pending"}
-              </span>
-            </div>
-
-            {measurement.shirt && (
-              <div className="customer-garment-section">
-                <h4>Shirt Measurements</h4>
-
-                <div className="customer-measurement-grid">
-                  {Object.entries(measurement.shirt)
-                    .filter(([key]) => !key.startsWith("_"))
-                    .map(([key, value]) => (
-                      <div key={key} className="customer-measurement-item">
-                        <span>{formatMeasurementLabel(key)}</span>
-                        <strong>{formatMeasurementValue(value)}</strong>
-                      </div>
-                    ))}
-                </div>
-              </div>
-            )}
-
-            {measurement.pant && (
-              <div className="customer-garment-section">
-                <h4>Pant Measurements</h4>
-
-                <div className="customer-measurement-grid">
-                  {Object.entries(measurement.pant)
-                    .filter(([key]) => !key.startsWith("_"))
-                    .map(([key, value]) => (
-                      <div key={key} className="customer-measurement-item">
-                        <span>{formatMeasurementLabel(key)}</span>
-                        <strong>{formatMeasurementValue(value)}</strong>
-                      </div>
-                    ))}
-                </div>
-              </div>
-            )}
-
-            {measurement.notes && (
-              <p className="customer-measurement-notes">
-                <strong>Notes:</strong> {measurement.notes}
-              </p>
-            )}
-
-            {measurement.reviewedAt && (
-              <div className="customer-review-details">
-                <p>
-                  <strong>Reviewed by:</strong>{" "}
-                  {measurement.reviewedBy || "—"}
-                </p>
-                <p>
-                  <strong>Reviewed on:</strong>{" "}
-                  {formatDate(measurement.reviewedAt)}
-                </p>
-                {measurement.rejectionReason && (
-                  <p>
-                    <strong>Rejection reason:</strong>{" "}
-                    {measurement.rejectionReason}
-                  </p>
-                )}
-              </div>
-            )}
+      <section className="customer-overview">
+        <div className="customer-summary-card">
+          <div className="customer-summary-icon"><Users size={21} /></div>
+          <div>
+            <span className="customer-summary-label">Registered clients</span>
+            <strong className="customer-summary-value">
+              {customers.length.toLocaleString("en-IN")}
+            </strong>
+            <span className="customer-summary-note">Total customer records</span>
           </div>
-        ))
-      )}
-    </div>
-  </section>
-)}
+        </div>
+        <div className="customer-overview-note">
+          <span className="customer-overview-mark" />
+          <div>
+            <strong>Your client book</strong>
+            <p>Search, review and maintain customer details.</p>
+          </div>
+        </div>
+      </section>
 
-      {showForm && (
-        <section className="customer-form-card">
-          <div className="customer-form-heading">
-            <div>
-              <h3>{editingId ? "Edit Customer" : "Add New Customer"}</h3>
-              <p>Enter the customer's contact information.</p>
-            </div>
-
-            <button
-              className="customer-close-button"
-              type="button"
-              onClick={() => {
-                setShowForm(false);
-                setEditingId(null);
-                setFormData(emptyForm);
-              }}
-              aria-label="Close form"
-            >
-              <X size={20} />
+      <AnimatePresence initial={false}>
+        {error && (
+          <motion.div
+            className="customer-error"
+            role="alert"
+            initial={shouldReduceMotion ? false : { opacity: 0, y: -6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={shouldReduceMotion ? undefined : { opacity: 0, y: -6 }}
+            transition={{ duration: shouldReduceMotion ? 0 : 0.2 }}
+          >
+            <span>{error}</span>
+            <button type="button" onClick={() => setError("")} aria-label="Dismiss error">
+              <X size={16} />
             </button>
-          </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
-          <form onSubmit={handleSubmit}>
-            <div className="customer-form-grid">
-              <div className="customer-field">
-                <label>Customer Name *</label>
-                <input
-                  type="text"
-                  name="name"
-                  placeholder="Enter full name"
-                  value={formData.name}
-                  onChange={handleChange}
-                  required
-                />
+      <AnimatePresence>
+        {selectedCustomer && (
+          <motion.section
+            className="customer-profile-card"
+            initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={shouldReduceMotion ? undefined : { opacity: 0, y: -8 }}
+            transition={{ duration: shouldReduceMotion ? 0 : 0.28, ease: "easeOut" }}
+          >
+            <motion.div
+              className="customer-profile-heading"
+              initial={shouldReduceMotion ? false : { opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: shouldReduceMotion ? 0 : 0.28, delay: shouldReduceMotion ? 0 : 0.04 }}
+            >
+              <div className="customer-profile-identity">
+                <div className="customer-profile-avatar">
+                  {getInitials(selectedCustomer.name)}
+                </div>
+                <div>
+                  <p className="customer-eyebrow">CLIENT PROFILE</p>
+                  <h2>{selectedCustomer.name}</h2>
+                  <span>
+                    Client reference · CUS-{selectedCustomer._id.slice(-6).toUpperCase()}
+                  </span>
+                </div>
               </div>
-
-              <div className="customer-field">
-                <label>Phone Number *</label>
-                <input
-                  type="tel"
-                  name="phone"
-                  placeholder="Enter phone number"
-                  value={formData.phone}
-                  onChange={handleChange}
-                  required
-                />
-              </div>
-
-              <div className="customer-field">
-                <label>Email Address</label>
-                <input
-                  type="email"
-                  name="email"
-                  placeholder="Enter email address"
-                  value={formData.email}
-                  onChange={handleChange}
-                />
-              </div>
-
-              <div className="customer-field">
-                <label>Address</label>
-                <input
-                  type="text"
-                  name="address"
-                  placeholder="Enter address"
-                  value={formData.address}
-                  onChange={handleChange}
-                />
-              </div>
-
-              <div className="customer-field customer-full-width">
-                <label>Notes</label>
-                <textarea
-                  name="notes"
-                  placeholder="Additional customer details..."
-                  value={formData.notes}
-                  onChange={handleChange}
-                  rows="3"
-                />
-              </div>
-            </div>
-
-            <div className="customer-form-actions">
               <button
                 type="button"
-                className="customer-cancel-button"
-                onClick={() => {
-                  setShowForm(false);
-                  setEditingId(null);
-                  setFormData(emptyForm);
-                }}
+                className="customer-icon-button"
+                onClick={closeProfile}
+                aria-label="Close customer profile"
               >
-                Cancel
+                <X size={18} />
               </button>
+            </motion.div>
 
-              <button
-                type="submit"
-                className="customer-save-button"
-                disabled={saving}
-              >
-                <Save size={17} />
-                {saving
-                  ? "Saving..."
-                  : editingId
-                    ? "Update Customer"
-                    : "Save Customer"}
+            <motion.div
+              className="customer-profile-details"
+              initial={shouldReduceMotion ? false : { opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: shouldReduceMotion ? 0 : 0.3, delay: shouldReduceMotion ? 0 : 0.09 }}
+            >
+              <div><Phone size={15} /><span><small>Phone</small>{selectedCustomer.phone || "—"}</span></div>
+              <div><Mail size={15} /><span><small>Email</small>{selectedCustomer.email || "—"}</span></div>
+              <div><MapPin size={15} /><span><small>Address</small>{selectedCustomer.address || "—"}</span></div>
+              <div><CalendarDays size={15} /><span><small>Registered</small>{formatDate(selectedCustomer.createdAt)}</span></div>
+              {selectedCustomer.notes && (
+                <div className="customer-profile-notes"><FileText size={15} /><span><small>Notes</small>{selectedCustomer.notes}</span></div>
+              )}
+            </motion.div>
+
+            <motion.div
+              className="customer-profile-history"
+              initial={shouldReduceMotion ? false : { opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: shouldReduceMotion ? 0 : 0.3, delay: shouldReduceMotion ? 0 : 0.14 }}
+            >
+              <div className="customer-section-heading">
+                <div>
+                  <p className="customer-eyebrow">RECORD HISTORY</p>
+                  <h3>Measurements</h3>
+                </div>
+                <span className="customer-history-count">{customerMeasurements.length} records</span>
+              </div>
+
+              {profileLoading ? (
+                <div className="customer-inline-state">Loading measurement history…</div>
+              ) : profileError ? (
+                <div className="customer-error" role="alert">{profileError}</div>
+              ) : customerMeasurements.length === 0 ? (
+                <div className="customer-inline-state">No measurement records found for this customer.</div>
+              ) : (
+                <div className="customer-measurement-list">
+                  {customerMeasurements.map((measurement, index) => (
+                    <motion.article
+                      className="customer-measurement-card"
+                      key={measurement._id}
+                      initial={shouldReduceMotion ? false : { opacity: 0, y: 8 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{
+                        duration: shouldReduceMotion ? 0 : 0.28,
+                        delay: shouldReduceMotion ? 0 : Math.min(index * 0.045, 0.22),
+                        ease: "easeOut",
+                      }}
+                    >
+                      <div className="customer-measurement-heading">
+                        <div>
+                          <strong>Measurement · {formatDate(measurement.createdAt)}</strong>
+                          <p>Version {measurement.version || 1}</p>
+                        </div>
+                        <span className={`customer-status ${getStatusClass(measurement.status || "Pending")}`}>
+                          {measurement.status || "Pending"}
+                        </span>
+                      </div>
+
+                      {measurement.shirt && (
+                        <div className="customer-garment-section">
+                          <h4><Ruler size={14} /> Shirt measurements</h4>
+                          <div className="customer-measurement-grid">
+                            {Object.entries(measurement.shirt)
+                              .filter(([key]) => !key.startsWith("_"))
+                              .map(([key, value]) => (
+                                <div key={key} className="customer-measurement-item">
+                                  <span>{formatMeasurementLabel(key)}</span>
+                                  <strong>{formatMeasurementValue(value)}</strong>
+                                </div>
+                              ))}
+                          </div>
+                        </div>
+                      )}
+
+                      {measurement.pant && (
+                        <div className="customer-garment-section">
+                          <h4><Ruler size={14} /> Pant measurements</h4>
+                          <div className="customer-measurement-grid">
+                            {Object.entries(measurement.pant)
+                              .filter(([key]) => !key.startsWith("_"))
+                              .map(([key, value]) => (
+                                <div key={key} className="customer-measurement-item">
+                                  <span>{formatMeasurementLabel(key)}</span>
+                                  <strong>{formatMeasurementValue(value)}</strong>
+                                </div>
+                              ))}
+                          </div>
+                        </div>
+                      )}
+
+                      {measurement.notes && (
+                        <p className="customer-measurement-notes"><strong>Notes:</strong> {measurement.notes}</p>
+                      )}
+
+                      {measurement.reviewedAt && (
+                        <div className="customer-review-details">
+                          <p><strong>Reviewed by:</strong> {measurement.reviewedBy || "—"}</p>
+                          <p><strong>Reviewed on:</strong> {formatDate(measurement.reviewedAt)}</p>
+                          {measurement.rejectionReason && <p><strong>Rejection reason:</strong> {measurement.rejectionReason}</p>}
+                        </div>
+                      )}
+                    </motion.article>
+                  ))}
+                </div>
+              )}
+            </motion.div>
+          </motion.section>
+        )}
+      </AnimatePresence>
+
+      <AnimatePresence>
+        {showForm && (
+          <motion.section
+            className="customer-form-card"
+            initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={shouldReduceMotion ? undefined : { opacity: 0, y: -8 }}
+            transition={{ duration: shouldReduceMotion ? 0 : 0.22 }}
+          >
+            <div className="customer-form-heading">
+              <div>
+                <p className="customer-eyebrow">{editingId ? "UPDATE CLIENT RECORD" : "NEW CLIENT RECORD"}</p>
+                <h2>{editingId ? "Edit customer" : "Add a customer"}</h2>
+                <p>Keep contact details accurate for every future fitting.</p>
+              </div>
+              <button className="customer-icon-button" type="button" onClick={closeForm} aria-label="Close form">
+                <X size={18} />
               </button>
             </div>
-          </form>
-        </section>
-      )}
+
+            <form onSubmit={handleSubmit}>
+              <div className="customer-form-grid">
+                <div className="customer-field">
+                  <label htmlFor="customer-name">Customer name <span>*</span></label>
+                  <input id="customer-name" type="text" name="name" placeholder="Enter full name" value={formData.name} onChange={handleChange} required />
+                </div>
+                <div className="customer-field">
+                  <label htmlFor="customer-phone">Phone number <span>*</span></label>
+                  <input id="customer-phone" type="tel" name="phone" placeholder="Enter phone number" value={formData.phone} onChange={handleChange} required />
+                </div>
+                <div className="customer-field">
+                  <label htmlFor="customer-email">Email address</label>
+                  <input id="customer-email" type="email" name="email" placeholder="Enter email address" value={formData.email} onChange={handleChange} />
+                </div>
+                <div className="customer-field">
+                  <label htmlFor="customer-address">Address</label>
+                  <input id="customer-address" type="text" name="address" placeholder="Enter address" value={formData.address} onChange={handleChange} />
+                </div>
+                <div className="customer-field customer-full-width">
+                  <label htmlFor="customer-notes">Notes</label>
+                  <textarea id="customer-notes" name="notes" placeholder="Additional customer details…" value={formData.notes} onChange={handleChange} rows={3} />
+                </div>
+              </div>
+
+              <div className="customer-form-actions">
+                <button type="button" className="customer-cancel-button" onClick={closeForm}>Cancel</button>
+                <motion.button type="submit" className="customer-save-button" disabled={saving} whileHover={!saving && !shouldReduceMotion ? { y: -1 } : undefined} whileTap={!saving && !shouldReduceMotion ? { scale: 0.98 } : undefined}>
+                  <Save size={16} />
+                  {saving ? "Saving…" : editingId ? "Update customer" : "Save customer"}
+                </motion.button>
+              </div>
+            </form>
+          </motion.section>
+        )}
+      </AnimatePresence>
 
       <section className="customer-table-card">
         <div className="customer-table-heading">
           <div>
-            <h3>All Customers</h3>
-            <p>{filteredCustomers.length} customer records found</p>
+            <p className="customer-eyebrow">YOUR CLIENT BOOK</p>
+            <h2>All customers</h2>
+            <p>{filteredCustomers.length} {filteredCustomers.length === 1 ? "record" : "records"} found</p>
           </div>
 
-          <div className="customer-search">
-            <Search size={18} />
-            <input
-              type="text"
-              placeholder="Search name, phone or ID..."
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-            />
+          <div className="customer-table-controls">
+            <label className="customer-search" htmlFor="customer-search-input">
+              <Search size={17} />
+              <input
+                id="customer-search-input"
+                type="search"
+                placeholder="Search name, phone or ID…"
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+              />
+              {search && (
+                <button type="button" onClick={() => setSearch("")} aria-label="Clear search"><X size={15} /></button>
+              )}
+            </label>
+
+            <label className="customer-sort-control">
+              <ArrowUpDown size={15} />
+              <select value={sortOrder} onChange={(event) => setSortOrder(event.target.value)} aria-label="Sort customers">
+                <option value="newest">Newest first</option>
+                <option value="oldest">Oldest first</option>
+              </select>
+              <ChevronDown size={14} />
+            </label>
           </div>
-
-<select
-  className="customer-sort-select"
-  value={sortOrder}
-  onChange={(event) => setSortOrder(event.target.value)}
->
-  <option value="newest">Newest First</option>
-  <option value="oldest">Oldest First</option>
-</select>
-
         </div>
 
         {loading ? (
-          <div className="customer-empty-state">
-            <p>Loading customers from MongoDB...</p>
-          </div>
+          <div className="customer-inline-state"><span className="customer-loading-dot" /> Loading customer records…</div>
         ) : filteredCustomers.length > 0 ? (
           <div className="customer-table-wrapper">
             <table className="customer-table">
               <thead>
                 <tr>
                   <th>Customer</th>
-                  <th>Contact</th>
-                  <th>Customer ID</th>
-                  <th>Added On</th>
-                  <th>Actions</th>
+                  <th>Contact details</th>
+                  <th>Reference</th>
+                  <th>Registered</th>
+                  <th><span className="customer-actions-heading">Actions</span></th>
                 </tr>
               </thead>
-
               <tbody>
-                {filteredCustomers.map((customer) => (
-                  <tr key={customer._id}>
+                {filteredCustomers.map((customer, index) => (
+                  <motion.tr
+                    key={customer._id}
+                    initial={shouldReduceMotion ? false : { opacity: 0, y: 7 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{
+                      duration: shouldReduceMotion ? 0 : 0.2,
+                      delay: shouldReduceMotion ? 0 : Math.min(index * 0.025, 0.2),
+                    }}
+                  >
                     <td>
                       <div className="customer-name-cell">
-                        <div className="customer-avatar">
-                          {customer.name.charAt(0).toUpperCase()}
+                        <div className="customer-avatar">{getInitials(customer.name)}</div>
+                        <div className="customer-name-copy">
+                          <strong>{customer.name}</strong>
+                          <span>Client</span>
                         </div>
-                        <strong>{customer.name}</strong>
                       </div>
                     </td>
-
                     <td>
                       <div className="customer-contact-cell">
-                        <span>
-                          <Phone size={14} /> {customer.phone}
-                        </span>
-
-                        {customer.email && (
-                          <span>
-                            <Mail size={14} /> {customer.email}
-                          </span>
-                        )}
-
-                        {customer.address && (
-                          <span>
-                            <MapPin size={14} /> {customer.address}
-                          </span>
-                        )}
+                        <span><Phone size={13} />{customer.phone || "—"}</span>
+                        {customer.email && <span><Mail size={13} />{customer.email}</span>}
+                        {customer.address && <span><MapPin size={13} />{customer.address}</span>}
                       </div>
                     </td>
-
-                    <td>
-                      CUS-{customer._id.slice(-6).toUpperCase()}
-                    </td>
-
-                    <td>{formatDate(customer.createdAt)}</td>
-
+                    <td><span className="customer-reference">CUS-{customer._id.slice(-6).toUpperCase()}</span></td>
+                    <td><span className="customer-date"><CalendarDays size={13} />{formatDate(customer.createdAt)}</span></td>
                     <td>
                       <div className="customer-actions">
-                        <button
-  type="button"
-  className="customer-view-action"
-  onClick={() => handleViewProfile(customer)}
-  title="View customer profile"
->
-  <Eye size={16} />
-</button>
-                        <button
-                          type="button"
-                          className="customer-edit-action"
-                          onClick={() => handleEdit(customer)}
-                          title="Edit customer"
-                        >
-                          <Pencil size={16} />
-                        </button>
-
-                        {isAdmin && (
-                          <button
-                            type="button"
-                            className="customer-delete-action"
-                            onClick={() => handleDelete(customer._id)}
-                            title="Delete customer"
-                          >
-                            <Trash2 size={16} />
-                          </button>
-                        )}
+                        <button type="button" className="customer-view-action" onClick={() => handleViewProfile(customer)} title="View customer profile" aria-label={`View ${customer.name}`}><Eye size={15} /></button>
+                        <button type="button" className="customer-edit-action" onClick={() => handleEdit(customer)} title="Edit customer" aria-label={`Edit ${customer.name}`}><Pencil size={15} /></button>
+                        {isAdmin && <button type="button" className="customer-delete-action" onClick={() => handleDelete(customer._id)} title="Delete customer" aria-label={`Delete ${customer.name}`}><Trash2 size={15} /></button>}
                       </div>
                     </td>
-                  </tr>
+                  </motion.tr>
                 ))}
               </tbody>
             </table>
           </div>
         ) : (
           <div className="customer-empty-state">
-            <Users size={36} />
+            <div className="customer-empty-icon"><UserRound size={24} /></div>
+            <h3>{search ? "No matching customers" : "Your client book is ready"}</h3>
+            <p>{search ? "Try another name, phone number or customer reference." : "Add your first customer to begin building your client directory."}</p>
+            {!search && <button onClick={handleAdd} className="customer-add-button" type="button"><Plus size={16} />Add first customer</button>}
+          </div>
+        )}
 
-            <h3>
-              {search ? "No matching customers" : "No customers yet"}
-            </h3>
-
-            <p>
-              {search
-                ? "Try searching with a different name or phone number."
-                : "Add your first customer to get started."}
-            </p>
-
-            {!search && (
-              <button
-                onClick={handleAdd}
-                className="customer-add-button"
-                type="button"
-              >
-                <Plus size={17} />
-                Add First Customer
-              </button>
-            )}
+        {!loading && filteredCustomers.length > 0 && (
+          <div className="customer-table-footer">
+            <span>Showing {filteredCustomers.length} of {customers.length} customers</span>
+            <span>Sorted by {sortOrder === "newest" ? "newest first" : "oldest first"}</span>
           </div>
         )}
       </section>
-    </div>
+    </motion.div>
   );
 }
 

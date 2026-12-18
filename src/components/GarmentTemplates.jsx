@@ -16,6 +16,7 @@ import {
   Ruler,
   Upload,
 } from "lucide-react";
+import { motion, useReducedMotion } from "motion/react";
 import { apiFetch } from "../utils/api";
 import "./GarmentTemplates.css";
 
@@ -113,6 +114,7 @@ function getImageSource(url) {
 }
 
 function GarmentTemplates() {
+  const shouldReduceMotion = useReducedMotion();
   const [templates, setTemplates] = useState([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -552,7 +554,7 @@ function GarmentTemplates() {
   };
 
   return (
-    <section className="garment-templates-page">
+    <motion.section className="garment-templates-page" initial={shouldReduceMotion ? false : { opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: shouldReduceMotion ? 0 : 0.3, ease: [0.22, 1, 0.36, 1] }}>
       <div className="garment-page-heading">
         <div>
           <div className="garment-heading-eyebrow">
@@ -1244,7 +1246,7 @@ function GarmentTemplates() {
           </div>
         </div>
       )}
-    </section>
+    </motion.section>
   );
 }
 

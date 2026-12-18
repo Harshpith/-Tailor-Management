@@ -4,6 +4,7 @@ const mongoose = require("mongoose");
 
 const Order = require("../models/Order");
 const Customer = require("../models/Customer");
+const GarmentTemplate = require("../models/GarmentTemplate");
 const logActivity = require("../utils/logActivity");
 
 const {
@@ -14,7 +15,31 @@ const {
 const router = express.Router();
 
 // Require login — Admin and Staff can manage orders
+
 router.use(protect, authorizeRoles("admin", "staff"));
+
+// Legacy garment choices remain valid for existing workflows.
+// New garment names must match an active Garment Template.
+const LEGACY_GARMENT_OPTIONS = ["Shirt", "Pant", "Shirt & Pant", "Other"];
+
+async function isValidGarmentSelection(garment) {
+  if (typeof garment !== "string" || !garment.trim()) {
+    return false;
+  }
+
+  const normalizedGarment = garment.trim();
+
+  if (LEGACY_GARMENT_OPTIONS.includes(normalizedGarment)) {
+    return true;
+  }
+
+  const activeTemplate = await GarmentTemplate.exists({
+    garmentName: normalizedGarment,
+    isActive: true,
+  });
+
+  return Boolean(activeTemplate);
+}
 
 // CREATE a new order
 router.post("/", async (req, res) => {
@@ -29,6 +54,13 @@ router.post("/", async (req, res) => {
       status,
       notes,
     } = req.body;
+
+    if (!(await isValidGarmentSelection(garment))) {
+      return res.status(400).json({
+        success: false,
+        message: "Please select a valid active garment template.",
+      });
+    }
 
     if (!mongoose.Types.ObjectId.isValid(customer)) {
       return res.status(400).json({
@@ -93,6 +125,13 @@ router.post("/", async (req, res) => {
       data: populatedOrder,
     });
   } catch (error) {
+    if (error.name === "ValidationError") {
+      return res.status(400).json({
+        success: false,
+        message: error.message,
+      });
+    }
+
     return res.status(500).json({
       success: false,
       message: error.message,
@@ -127,6 +166,28 @@ router.put("/:id", async (req, res) => {
       return res.status(400).json({
         success: false,
         message: "Invalid order ID.",
+      });
+    }
+
+    const existingOrder = await Order.findById(req.params.id);
+
+    if (!existingOrder) {
+      return res.status(404).json({
+        success: false,
+        message: "Order not found.",
+      });
+    }
+
+    // Preserve historical garment values when they are unchanged.
+    // A newly selected garment must be a legacy option or an active template.
+    if (
+      req.body.garment !== undefined &&
+      req.body.garment !== existingOrder.garment &&
+      !(await isValidGarmentSelection(req.body.garment))
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Please select a valid active garment template.",
       });
     }
 
@@ -167,6 +228,13 @@ router.put("/:id", async (req, res) => {
       data: order,
     });
   } catch (error) {
+    if (error.name === "ValidationError") {
+      return res.status(400).json({
+        success: false,
+        message: error.message,
+      });
+    }
+
     return res.status(500).json({
       success: false,
       message: error.message,

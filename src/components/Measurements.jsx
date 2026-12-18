@@ -1,5 +1,6 @@
 
 import { useEffect, useState } from "react";
+import { motion, useReducedMotion } from "motion/react";
 import {
   ClipboardList,
   Pencil,
@@ -11,6 +12,7 @@ import {
 } from "lucide-react";
 
 import { apiFetch } from "../utils/api";
+import MeasurementJourney from "./MeasurementJourney";
 import "./Measurements.css";
 
 const API_URL = "http://localhost:5001/api";
@@ -57,6 +59,7 @@ const pantFields = [
 ];
 
 function Measurements() {
+  const shouldReduceMotion = useReducedMotion();
   const [customers, setCustomers] = useState([]);
   const [records, setRecords] = useState([]);
 
@@ -79,6 +82,7 @@ function Measurements() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+  const [fieldErrors, setFieldErrors] = useState({});
 
   const selectedTemplate = templates.find(
     (template) => template._id === selectedTemplateId
@@ -96,6 +100,84 @@ function Measurements() {
   const selectedCustomer = customers.find(
     (customer) => customer._id === customerId
   );
+
+  const completedFieldCount = fields.filter((field) => {
+    const value = values[field.key];
+    return value !== undefined && String(value).trim() !== "";
+  }).length;
+  const requiredFieldCount = fields.filter(
+    (field) => field.required !== false
+  ).length;
+  const measurementProgress = fields.length
+    ? Math.round((completedFieldCount / fields.length) * 100)
+    : 0;
+  const missingRequiredFieldCount = fields.filter((field) => {
+    const value = values[field.key];
+    return (
+      field.required !== false &&
+      (value === undefined || String(value).trim() === "")
+    );
+  }).length;
+  const invalidMeasurementCount = fields.filter((field) => {
+    const value = values[field.key];
+    if (value === undefined || String(value).trim() === "") return false;
+    return !Number.isFinite(Number(value)) || Number(value) <= 0;
+  }).length;
+  const isReadyToSave =
+    Boolean(selectedCustomer) &&
+    (measurementMode !== "template" || Boolean(selectedTemplate)) &&
+    fields.length > 0 &&
+    missingRequiredFieldCount === 0 &&
+    invalidMeasurementCount === 0;
+
+  // Keep the standard measurement flow grouped without changing field keys,
+  // order, payload shape, or the dynamic template schema.
+  const measurementFieldGroups =
+    measurementMode === "template"
+      ? [
+          {
+            title: "Garment measurements",
+            description:
+              "Follow the template order and the instructions provided for each measurement.",
+            fields,
+          },
+        ]
+      : garment === "Shirt"
+        ? [
+            {
+              title: "Body & fit",
+              description: "Capture the core measurements for the shirt body.",
+              fields: fields.slice(0, 4),
+            },
+            {
+              title: "Sleeve & finishing",
+              description:
+                "Complete the sleeve and cuff measurements.",
+              fields: fields.slice(4),
+            },
+          ]
+        : [
+            {
+              title: "Waist, seat & leg shape",
+              description:
+                "Capture the waist, hip, and upper-leg measurements.",
+              fields: fields.slice(0, 3),
+            },
+            {
+              title: "Leg length & finishing",
+              description:
+                "Complete the knee, opening, inseam, outseam, and rise measurements.",
+              fields: fields.slice(3),
+            },
+          ];
+
+  // Display-only metrics derived from the records already loaded.
+  const approvedRecordCount = records.filter(
+    (record) => record.status === "Approved"
+  ).length;
+  const pendingRecordCount = records.filter(
+    (record) => record.status === "Pending"
+  ).length;
 
   // LOAD CUSTOMERS, MEASUREMENTS AND GARMENT TEMPLATES
   const loadData = async () => {
@@ -192,12 +274,14 @@ function Measurements() {
   const handleGarmentChange = (nextGarment) => {
     setGarment(nextGarment);
     setValues({});
+    setFieldErrors({});
   };
 
   // CHANGE MEASUREMENT MODE
   const handleModeChange = (nextMode) => {
     setMeasurementMode(nextMode);
     setValues({});
+    setFieldErrors({});
     setSelectedTemplateId("");
     setError("");
   };
@@ -208,6 +292,12 @@ function Measurements() {
       ...previous,
       [key]: value,
     }));
+    setFieldErrors((previous) => {
+      if (!previous[key]) return previous;
+      const next = { ...previous };
+      delete next[key];
+      return next;
+    });
   };
 
   // EDIT EXISTING SHIRT OR PANT MEASUREMENTS
@@ -240,6 +330,7 @@ function Measurements() {
     setGarment(garmentType);
     setUnit("inches");
     setValues(initialValues);
+    setFieldErrors({});
     setEditingRecordId(record._id);
     setError("");
     setSuccess("");
@@ -288,6 +379,7 @@ function Measurements() {
     setSelectedTemplateId(templateId);
     setUnit("inches");
     setValues(initialValues);
+    setFieldErrors({});
     setEditingRecordId(record._id);
     setError("");
     setSuccess("");
@@ -299,6 +391,7 @@ function Measurements() {
   const cancelEditing = () => {
     setEditingRecordId(null);
     setValues({});
+    setFieldErrors({});
     setSelectedTemplateId("");
     setMeasurementMode("standard");
     setGarment("Shirt");
@@ -328,23 +421,29 @@ function Measurements() {
       return;
     }
 
-    // Validate required and optional fields
-    const invalidField = fields.find((field) => {
+    // Validate every field so the tailor can correct all issues in one pass.
+    const nextFieldErrors = {};
+
+    fields.forEach((field) => {
       const value = values[field.key];
+      const label = field.label || field.name;
+      const isEmpty = value === undefined || String(value).trim() === "";
 
-      if (value === undefined || value === "") {
-        return Boolean(field.required);
+      if (isEmpty && field.required !== false) {
+        nextFieldErrors[field.key] = `${label} is required.`;
+      } else if (!isEmpty && (!Number.isFinite(Number(value)) || Number(value) <= 0)) {
+        nextFieldErrors[field.key] = `${label} must be greater than zero.`;
       }
-
-      return !Number.isFinite(Number(value)) || Number(value) <= 0;
     });
 
-    if (invalidField) {
-      setError(
-        invalidField.required
-          ? `Please enter ${invalidField.label || invalidField.name}.`
-          : `${invalidField.label || invalidField.name} must be greater than zero.`
-      );
+    setFieldErrors(nextFieldErrors);
+
+    if (Object.keys(nextFieldErrors).length > 0) {
+      const firstInvalidField = fields.find((field) => nextFieldErrors[field.key]);
+      setError(`Please review ${Object.keys(nextFieldErrors).length} measurement ${Object.keys(nextFieldErrors).length === 1 ? "field" : "fields"} highlighted below.`);
+      window.requestAnimationFrame(() => {
+        document.getElementById(`measurement-input-${firstInvalidField.key}`)?.focus();
+      });
       return;
     }
 
@@ -419,6 +518,7 @@ function Measurements() {
       );
 
       setValues({});
+      setFieldErrors({});
       setEditingRecordId(null);
       setSelectedTemplateId("");
       setMeasurementMode("standard");
@@ -491,23 +591,40 @@ function Measurements() {
 
   return (
     <div className="measurements-page">
-      <div className="measurements-heading">
+      <motion.div
+        className="measurements-heading"
+        initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.38, ease: "easeOut" }}
+      >
         <div>
-          <p className="measurements-eyebrow">TAILORING WORKSPACE</p>
+          <p className="measurements-eyebrow">ATELIER WORKSPACE / CLIENT FITTINGS</p>
           <h2>Measurements</h2>
-          <p>Record and manage customer garment measurements.</p>
+          <p>Capture precise garment measurements and keep every fitting record in one considered workspace.</p>
         </div>
-      </div>
+        <div className="measurements-heading-note">
+          <span className="measurements-heading-note-dot" />
+          <span>Measurement records</span>
+        </div>
+      </motion.div>
 
-      <div className="measurement-info-card">
-        <div className="measurement-info-icon">
-          <Ruler size={23} />
-        </div>
-
-        <div>
-          <span>Total Measurement Records</span>
-          <h3>{records.length}</h3>
-        </div>
+      <div className="measurement-overview-grid">
+        <motion.div className="measurement-info-card measurement-overview-card measurement-overview-total" initial={shouldReduceMotion ? false : { opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.38, delay: shouldReduceMotion ? 0 : 0.04 }}>
+          <div className="measurement-info-icon"><Ruler size={21} /></div>
+          <div><span>Total records</span><h3>{records.length}</h3><small>Saved measurement records</small></div>
+        </motion.div>
+        <motion.div className="measurement-info-card measurement-overview-card" initial={shouldReduceMotion ? false : { opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.38, delay: shouldReduceMotion ? 0 : 0.09 }}>
+          <div className="measurement-info-icon measurement-info-icon-pending"><ClipboardList size={20} /></div>
+          <div><span>Pending review</span><h3>{pendingRecordCount}</h3><small>Awaiting approval</small></div>
+        </motion.div>
+        <motion.div className="measurement-info-card measurement-overview-card" initial={shouldReduceMotion ? false : { opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.38, delay: shouldReduceMotion ? 0 : 0.14 }}>
+          <div className="measurement-info-icon measurement-info-icon-approved"><ClipboardList size={20} /></div>
+          <div><span>Approved</span><h3>{approvedRecordCount}</h3><small>Verified measurement records</small></div>
+        </motion.div>
+        <motion.div className="measurement-info-card measurement-overview-card" initial={shouldReduceMotion ? false : { opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.38, delay: shouldReduceMotion ? 0 : 0.19 }}>
+          <div className="measurement-info-icon"><UserRound size={20} /></div>
+          <div><span>Client records</span><h3>{customers.length}</h3><small>Available customer profiles</small></div>
+        </motion.div>
       </div>
 
       {error && (
@@ -528,7 +645,12 @@ function Measurements() {
         </p>
       )}
 
-      <section className="measurement-form-card">
+      <motion.section
+        className="measurement-form-card"
+        initial={shouldReduceMotion ? false : { opacity: 0, y: 16 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.42, delay: shouldReduceMotion ? 0 : 0.12 }}
+      >
         <div className="measurement-section-heading">
           <div className="measurement-heading-icon">
             <ClipboardList size={20} />
@@ -563,7 +685,11 @@ function Measurements() {
 
                 <select
                   value={customerId}
-                  onChange={(event) => setCustomerId(event.target.value)}
+                  onChange={(event) => {
+                    setCustomerId(event.target.value);
+                    setFieldErrors({});
+                    setValues({});
+                  }}
                   required
                   disabled={Boolean(editingRecordId)}
                 >
@@ -614,6 +740,7 @@ function Measurements() {
                     onChange={(event) => {
                       setSelectedTemplateId(event.target.value);
                       setValues({});
+                      setFieldErrors({});
                     }}
                     required
                     disabled={Boolean(editingRecordId) || templatesLoading}
@@ -688,38 +815,139 @@ function Measurements() {
             </div>
 
             {fields.length > 0 ? (
-              <div className="measurement-fields-grid">
-                {fields.map((field) => (
-                  <div className="measurement-field" key={field.key}>
-                    <label>
-                      {field.label || field.name}
-                      {field.required !== false && " *"}
-                    </label>
+              <>
+                <MeasurementJourney
+                  customerSelected={Boolean(selectedCustomer)}
+                  garmentSelected={measurementMode === "template" ? Boolean(selectedTemplate) : Boolean(garment)}
+                  completedFieldCount={completedFieldCount}
+                  totalFieldCount={fields.length}
+                  requiredFieldCount={requiredFieldCount}
+                  missingRequiredFieldCount={missingRequiredFieldCount}
+                  invalidMeasurementCount={invalidMeasurementCount}
+                  isReadyToSave={isReadyToSave}
+                  shouldReduceMotion={shouldReduceMotion}
+                />
 
-                    <div className="measurement-input-wrapper">
-                      <input
-                        type="number"
-                        min="0.1"
-                        step="0.1"
-                        placeholder="0.0"
-                        value={values[field.key] ?? ""}
-                        onChange={(event) =>
-                          handleValueChange(field.key, event.target.value)
-                        }
-                        required={field.required !== false}
-                      />
-
-                      <span>{unit === "cm" ? "cm" : "in"}</span>
+                <div className="measurement-progress-panel" aria-live="polite">
+                  <div className="measurement-progress-copy">
+                    <div>
+                      <strong>Measurement progress</strong>
+                      <span>{completedFieldCount} of {fields.length} fields entered</span>
                     </div>
-
-                    {field.instructions && (
-                      <small className="measurement-field-instructions">
-                        {field.instructions}
-                      </small>
-                    )}
+                    <strong className="measurement-progress-percent">{measurementProgress}%</strong>
                   </div>
-                ))}
-              </div>
+                  <div
+                    className="measurement-progress-track"
+                    role="progressbar"
+                    aria-label="Measurement fields completed"
+                    aria-valuemin={0}
+                    aria-valuemax={fields.length}
+                    aria-valuenow={completedFieldCount}
+                  >
+                    <motion.div
+                      className="measurement-progress-fill"
+                      initial={false}
+                      animate={{ width: `${measurementProgress}%` }}
+                      transition={{ duration: shouldReduceMotion ? 0 : 0.28, ease: "easeOut" }}
+                    />
+                  </div>
+                  <small>{requiredFieldCount} required fields · {unit === "cm" ? "Centimeters" : "Inches"}</small>
+                </div>
+
+                <div className="measurement-field-groups">
+                  {measurementFieldGroups.map((group, groupIndex) => (
+                    group.fields.length > 0 && (
+                      <section
+                        className="measurement-field-group"
+                        key={group.title}
+                        aria-labelledby={`measurement-group-${groupIndex}`}
+                      >
+                        <div className="measurement-field-group-heading">
+                          <div>
+                            <h4 id={`measurement-group-${groupIndex}`}>
+                              {group.title}
+                            </h4>
+                            <p>{group.description}</p>
+                          </div>
+                          <span>
+                            {group.fields.length}{" "}
+                            {group.fields.length === 1 ? "field" : "fields"}
+                          </span>
+                        </div>
+
+                        <div className="measurement-fields-grid">
+                          {group.fields.map((field, index) => (
+                            <motion.div
+                              className={`measurement-field measurement-entry-field${fieldErrors[field.key] ? " has-field-error" : ""}`}
+                              key={field.key}
+                              initial={shouldReduceMotion ? false : { opacity: 0, y: 8 }}
+                              animate={{ opacity: 1, y: 0 }}
+                              transition={{ duration: 0.24, delay: shouldReduceMotion ? 0 : Math.min(index * 0.025, 0.25) }}
+                            >
+                              <label htmlFor={`measurement-input-${field.key}`}>
+                                {field.label || field.name}
+                                {field.required !== false && " *"}
+                              </label>
+
+                              <div className="measurement-input-wrapper">
+                                <input
+                                  id={`measurement-input-${field.key}`}
+                                  type="number"
+                                  min="0"
+                                  step="0.1"
+                                  inputMode="decimal"
+                                  placeholder="0.0"
+                                  value={values[field.key] ?? ""}
+                                  onChange={(event) => {
+                                    const nextValue = event.target.value;
+                                    if (nextValue !== "" && Number(nextValue) < 0) {
+                                      setFieldErrors((previous) => ({
+                                        ...previous,
+                                        [field.key]: `${field.label || field.name} cannot be negative.`,
+                                      }));
+                                      return;
+                                    }
+                                    handleValueChange(field.key, nextValue);
+                                  }}
+                                  onKeyDown={(event) => {
+                                    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+                                    const measurementInputs = Array.from(
+                                      document.querySelectorAll(".measurement-entry-field input[type='number']:not(:disabled)")
+                                    );
+                                    const currentIndex = measurementInputs.indexOf(event.currentTarget);
+                                    const nextIndex = event.key === "ArrowRight" ? currentIndex + 1 : currentIndex - 1;
+                                    if (currentIndex < 0 || nextIndex < 0 || nextIndex >= measurementInputs.length) return;
+                                    event.preventDefault();
+                                    measurementInputs[nextIndex].focus();
+                                    measurementInputs[nextIndex].select();
+                                  }}
+                                  aria-required={field.required !== false}
+                                  aria-invalid={Boolean(fieldErrors[field.key])}
+                                  aria-describedby={fieldErrors[field.key] ? `measurement-error-${field.key}` : field.instructions ? `measurement-help-${field.key}` : undefined}
+                                />
+
+                                <span>{unit === "cm" ? "cm" : "in"}</span>
+                              </div>
+
+                              {fieldErrors[field.key] && (
+                                <small className="measurement-inline-error" id={`measurement-error-${field.key}`}>
+                                  {fieldErrors[field.key]}
+                                </small>
+                              )}
+
+                              {field.instructions && (
+                                <small className="measurement-field-instructions" id={`measurement-help-${field.key}`}>
+                                  {field.instructions}
+                                </small>
+                              )}
+                            </motion.div>
+                          ))}
+                        </div>
+                      </section>
+                    )
+                  ))}
+                </div>
+              </>
             ) : measurementMode === "template" ? (
               <div className="measurement-empty">
                 <Ruler size={28} />
@@ -759,6 +987,43 @@ function Measurements() {
                   </div>
                 </div>
               )}
+
+            <div className="measurement-review-strip" aria-live="polite">
+              <div>
+                <span>Customer</span>
+                <strong>{selectedCustomer?.name || "No customer selected"}</strong>
+              </div>
+              <div>
+                <span>Garment</span>
+                <strong>
+                  {measurementMode === "template"
+                    ? selectedTemplate?.garmentName || "Choose a template"
+                    : garment}
+                </strong>
+              </div>
+              <div>
+                <span>Completion</span>
+                <strong>{completedFieldCount} / {fields.length} fields · {measurementProgress}%</strong>
+              </div>
+              <div>
+                <span>Save readiness</span>
+                <strong className={isReadyToSave ? "measurement-ready-text" : "measurement-incomplete-text"}>
+                  {isReadyToSave
+                    ? "Ready to save"
+                    : !selectedCustomer
+                      ? "Select a customer"
+                      : invalidMeasurementCount > 0
+                      ? `${invalidMeasurementCount} invalid ${invalidMeasurementCount === 1 ? "value" : "values"}`
+                      : missingRequiredFieldCount > 0
+                        ? `${missingRequiredFieldCount} required ${missingRequiredFieldCount === 1 ? "field" : "fields"} remaining`
+                        : "Choose a garment"}
+                </strong>
+              </div>
+              <div>
+                <span>Unit</span>
+                <strong>{unit === "cm" ? "Centimeters" : "Inches"}</strong>
+              </div>
+            </div>
 
             <div className="measurement-save-area">
               <p>
@@ -801,9 +1066,14 @@ function Measurements() {
             </div>
           </form>
         )}
-      </section>
+      </motion.section>
 
-      <section className="measurement-history-card">
+      <motion.section
+        className="measurement-history-card"
+        initial={shouldReduceMotion ? false : { opacity: 0, y: 16 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.42, delay: shouldReduceMotion ? 0 : 0.18 }}
+      >
         <div className="measurement-history-heading">
           <div>
             <h3>Measurement History</h3>
@@ -937,7 +1207,7 @@ function Measurements() {
             </p>
           </div>
         )}
-      </section>
+      </motion.section>
     </div>
   );
 }

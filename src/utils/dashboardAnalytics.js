@@ -201,6 +201,7 @@ export function calculateRevenueAnalytics(orders, analyticsPeriod) {
   };
 }
 
+
 export function calculateRevenueChart(weeklyRevenue, analyticsPeriod) {
   const maxRevenue = Math.max(
     ...weeklyRevenue.map((item) => item.amount),
@@ -213,14 +214,49 @@ export function calculateRevenueChart(weeklyRevenue, analyticsPeriod) {
     y: 185 - (item.amount / maxRevenue) * 150,
   }));
 
-  const chartLinePath = chartPoints
-    .map(
-      (point, index) =>
-        `${index === 0 ? "M" : "L"} ${point.x} ${point.y}`
-    )
-    .join(" ");
+  // Create a smooth curve without changing the actual data points.
+  const createSmoothPath = (points) => {
+    if (!points.length) return "";
 
-  const chartCompleteLinePath = chartLinePath;
+    if (points.length === 1) {
+      return `M ${points[0].x} ${points[0].y}`;
+    }
+
+    let path = `M ${points[0].x} ${points[0].y}`;
+
+    for (let index = 0; index < points.length - 1; index++) {
+      const previous = points[Math.max(0, index - 1)];
+      const current = points[index];
+      const next = points[index + 1];
+      const following =
+        points[Math.min(points.length - 1, index + 2)];
+
+      const control1X =
+        current.x + (next.x - previous.x) / 6;
+
+      let control1Y =
+        current.y + (next.y - previous.y) / 6;
+
+      const control2X =
+        next.x - (following.x - current.x) / 6;
+
+      let control2Y =
+        next.y - (following.y - current.y) / 6;
+
+      // Keep the curve between the two actual data values.
+      const minY = Math.min(current.y, next.y);
+      const maxY = Math.max(current.y, next.y);
+
+      control1Y = Math.max(minY, Math.min(maxY, control1Y));
+      control2Y = Math.max(minY, Math.min(maxY, control2Y));
+
+      path += ` C ${control1X} ${control1Y}, ${control2X} ${control2Y}, ${next.x} ${next.y}`;
+    }
+
+    return path;
+  };
+
+  const chartCompleteLinePath = createSmoothPath(chartPoints);
 
   const chartAreaPath = chartPoints.length
     ? `${chartCompleteLinePath} L ${
@@ -242,12 +278,14 @@ export function calculateRevenueChart(weeklyRevenue, analyticsPeriod) {
 
   return {
     chartPoints,
-    chartLinePath,
+    chartLinePath: chartCompleteLinePath,
     chartCompleteLinePath,
     chartAreaPath,
     chartLabelIndexes,
   };
 }
+
+
 export function calculateMonthlyKPIs(
   orders,
   customers,

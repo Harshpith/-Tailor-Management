@@ -1,4 +1,6 @@
 
+import { useEffect, useState } from "react";
+import { animate, motion, useReducedMotion } from "motion/react";
 import { formatINR } from "../utils/currencyUtils";
 
 function RevenueChart({
@@ -11,33 +13,111 @@ function RevenueChart({
   chartPoints,
   chartLabelIndexes,
 }) {
+  const shouldReduceMotion = useReducedMotion();
+  const [hoveredIndex, setHoveredIndex] = useState(null);
+  const [animatedTotal, setAnimatedTotal] = useState(
+    shouldReduceMotion ? selectedPeriodTotal : 0,
+  );
+
+  useEffect(() => {
+    if (shouldReduceMotion) return;
+
+    const controls = animate(0, selectedPeriodTotal, {
+      duration: 0.8,
+      ease: [0.22, 1, 0.36, 1],
+      onUpdate: (latest) => setAnimatedTotal(latest),
+    });
+
+    return () => controls.stop();
+  }, [selectedPeriodTotal, shouldReduceMotion]);
+
+  const hoveredPoint =
+    hoveredIndex !== null ? chartPoints[hoveredIndex] : null;
+
+  const handleChartPointerMove = (event) => {
+    if (!chartPoints.length) return;
+
+    const svg = event.currentTarget.ownerSVGElement;
+    if (!svg) return;
+
+    const rect = svg.getBoundingClientRect();
+
+    if (!rect.width) return;
+
+    const pointerX =
+      ((event.clientX - rect.left) / rect.width) * 700;
+
+    let nearestIndex = 0;
+    let nearestDistance = Infinity;
+
+    chartPoints.forEach((point, index) => {
+      const distance = Math.abs(point.x - pointerX);
+
+      if (distance < nearestDistance) {
+        nearestDistance = distance;
+        nearestIndex = index;
+      }
+    });
+
+    setHoveredIndex(nearestIndex);
+  };
+
+  const tooltipX = hoveredPoint
+    ? Math.max(58, Math.min(564, hoveredPoint.x - 63))
+    : 0;
+
   return (
-    <div className="panel revenue-panel">
-      <div className="panel-heading">
+    <motion.div
+      className="panel revenue-panel"
+      initial={shouldReduceMotion ? false : { opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{
+        duration: shouldReduceMotion ? 0 : 0.4,
+        ease: "easeOut",
+      }}
+    >
+      <div className="panel-heading revenue-heading">
         <div>
           <span className="panel-kicker">
-            ORDER VALUE OVERVIEW
+            REVENUE PERFORMANCE
           </span>
           <h3>Order Value Overview</h3>
+          <p className="revenue-subtitle">
+            Track your business value over time.
+          </p>
         </div>
 
-        <select
-          className="period-button period-select"
-          value={analyticsPeriod}
-          onChange={(event) =>
-            setAnalyticsPeriod(event.target.value)
-          }
-        >
-          <option value="7d">Last 7 days</option>
-          <option value="30d">Last 30 days</option>
-          <option value="12m">Last 12 months</option>
-        </select>
+        <div className="revenue-filter">
+          <label htmlFor="revenue-period">Period</label>
+
+          <select
+            id="revenue-period"
+            className="period-button period-select"
+            value={analyticsPeriod}
+            onChange={(event) => {
+              setAnalyticsPeriod(event.target.value);
+              setHoveredIndex(null);
+            }}
+          >
+            <option value="7d">Last 7 days</option>
+            <option value="30d">Last 30 days</option>
+            <option value="12m">Last 12 months</option>
+          </select>
+        </div>
       </div>
 
       <div className="revenue-total">
-        <h2>{formatINR(selectedPeriodTotal)}</h2>
-        <span className="positive-change">
-          Order value in selected period
+        <div>
+          <span className="revenue-total-label">
+            Total order value
+          </span>
+          <h2>
+            {formatINR(shouldReduceMotion ? selectedPeriodTotal : animatedTotal)}
+          </h2>
+        </div>
+
+        <span className="revenue-total-caption">
+          Selected period
         </span>
       </div>
 
@@ -47,7 +127,8 @@ function RevenueChart({
           viewBox="0 0 700 230"
           preserveAspectRatio="none"
           role="img"
-          aria-label="Order value trend chart"
+          aria-label="Order value trend chart. Move the pointer over the graph to inspect revenue by date."
+          onPointerLeave={() => setHoveredIndex(null)}
         >
           <defs>
             <linearGradient
@@ -59,13 +140,13 @@ function RevenueChart({
             >
               <stop
                 offset="0%"
-                stopColor="#92734f"
-                stopOpacity="0.28"
+                stopColor="#6b3b45"
+                stopOpacity="0.18"
               />
               <stop
                 offset="100%"
-                stopColor="#92734f"
-                stopOpacity="0.02"
+                stopColor="#6b3b45"
+                stopOpacity="0.01"
               />
             </linearGradient>
           </defs>
@@ -77,16 +158,14 @@ function RevenueChart({
                 y1={y}
                 x2="690"
                 y2={y}
-                stroke="#eeeae2"
-                strokeDasharray="4 5"
+                className="revenue-grid-line"
               />
 
               <text
                 x="50"
                 y={y + 3}
                 textAnchor="end"
-                fill="#aaa79c"
-                fontSize="10"
+                className="revenue-axis-label"
               >
                 {formatINR(maxRevenue * (1 - index * 0.25))}
               </text>
@@ -94,41 +173,109 @@ function RevenueChart({
           ))}
 
           {chartAreaPath && (
-            <path
+            <motion.path
+              key={`area-${analyticsPeriod}`}
               d={chartAreaPath}
               fill="url(#analyticsAreaGradient)"
+              initial={shouldReduceMotion ? false : { opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{
+                duration: shouldReduceMotion ? 0 : 0.55,
+                ease: "easeOut",
+              }}
             />
           )}
 
           {chartCompleteLinePath && (
-            <path
+            <motion.path
+              key={`line-${analyticsPeriod}`}
               d={chartCompleteLinePath}
               fill="none"
-              stroke="#92734f"
-              strokeWidth="3"
+              stroke="#6b3b45"
+              strokeWidth="2.8"
               strokeLinecap="round"
               strokeLinejoin="round"
+              initial={
+                shouldReduceMotion
+                  ? false
+                  : { pathLength: 0, opacity: 0.6 }
+              }
+              animate={{ pathLength: 1, opacity: 1 }}
+              transition={{
+                duration: shouldReduceMotion ? 0 : 1,
+                ease: "easeInOut",
+              }}
             />
           )}
 
-          {chartPoints.map((point, index) => (
-            <circle
-              key={`${point.day}-${index}`}
-              cx={point.x}
-              cy={point.y}
-              r="4"
-              fill="#92734f"
-              stroke="#fff"
-              strokeWidth="2"
+          {/* Invisible interaction area: no permanent chart dots */}
+          <rect
+            x="58"
+            y="15"
+            width="632"
+            height="180"
+            fill="transparent"
+            pointerEvents="all"
+            style={{ cursor: "crosshair" }}
+            onPointerMove={handleChartPointerMove}
+            onPointerDown={handleChartPointerMove}
+          />
+
+          {/* Cursor-following guide and tooltip */}
+          {hoveredPoint && (
+            <motion.g
+              pointerEvents="none"
+              initial={shouldReduceMotion ? false : { opacity: 0, y: 5 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: shouldReduceMotion ? 0 : 0.16 }}
             >
-              <title>
-                {`${point.day}: ${formatINR(point.amount)}`}
-              </title>
-            </circle>
-          ))}
+              <line
+                x1={hoveredPoint.x}
+                y1="48"
+                x2={hoveredPoint.x}
+                y2="190"
+                stroke="#6b3b45"
+                strokeWidth="1.2"
+                strokeDasharray="4 5"
+                opacity="0.65"
+              />
+
+              <rect
+                x={tooltipX}
+                y="7"
+                width="126"
+                height="39"
+                rx="7"
+                fill="#282921"
+              />
+
+              <text
+                x={tooltipX + 63}
+                y="22"
+                textAnchor="middle"
+                fontSize="10"
+                fill="#e5dfd5"
+              >
+                {hoveredPoint.day}
+              </text>
+
+              <text
+                x={tooltipX + 63}
+                y="37"
+                textAnchor="middle"
+                fontSize="11"
+                fontWeight="600"
+                fill="#ffffff"
+              >
+                {formatINR(hoveredPoint.amount)}
+              </text>
+            </motion.g>
+          )}
 
           {chartLabelIndexes.map((index) => {
             const point = chartPoints[index];
+
+            if (!point) return null;
 
             return (
               <text
@@ -142,8 +289,7 @@ function RevenueChart({
                       ? "end"
                       : "middle"
                 }
-                fill="#99968c"
-                fontSize="10"
+                className="revenue-axis-label revenue-date-label"
               >
                 {point.day}
               </text>
@@ -151,7 +297,7 @@ function RevenueChart({
           })}
         </svg>
       </div>
-    </div>
+    </motion.div>
   );
 }
 

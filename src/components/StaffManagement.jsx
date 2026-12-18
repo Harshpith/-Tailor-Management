@@ -10,12 +10,14 @@ import {
   CheckCircle2,
   AlertCircle,
 } from "lucide-react";
+import { motion, useReducedMotion } from "motion/react";
 import { apiFetch } from "../utils/api";
 import "./StaffManagement.css";
 
 const API_URL = "http://localhost:5001/api";
 
 function StaffManagement() {
+  const shouldReduceMotion = useReducedMotion();
   const [staff, setStaff] = useState([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -154,7 +156,7 @@ function StaffManagement() {
   const inactiveCount = staff.length - activeCount;
 
   return (
-    <div className="staff-page">
+    <motion.div className="staff-page" initial={shouldReduceMotion ? false : { opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: shouldReduceMotion ? 0 : 0.3, ease: [0.22, 1, 0.36, 1] }}>
       <div className="staff-heading">
         <div>
           <span className="staff-eyebrow">TEAM ADMINISTRATION</span>
@@ -386,7 +388,7 @@ function StaffManagement() {
           </div>
         )}
       </div>
-    </div>
+    </motion.div>
   );
 }
 

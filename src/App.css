@@ -2382,3 +2382,776 @@ body,
     padding: 13px 10px;
   }
 }
+
+
+/* =========================================
+   PHASE 11 — PREMIUM DASHBOARD STAT CARDS
+   ========================================= */
+
+.stats-grid {
+  gap: 18px;
+  margin-bottom: 26px;
+}
+
+.stat-card {
+  position: relative;
+  min-width: 0;
+  padding: 21px;
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid #eae7df;
+  border-radius: 15px;
+  box-shadow: 0 3px 14px rgba(40, 41, 33, 0.025);
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.stat-card:hover {
+  border-color: #d9cbbb;
+  box-shadow: 0 9px 24px rgba(40, 41, 33, 0.065);
+}
+
+.stat-top {
+  min-height: 38px;
+  align-items: center;
+}
+
+.stat-title {
+  color: #77756b;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: 0.1px;
+}
+
+.stat-icon {
+  flex: 0 0 38px;
+  width: 38px;
+  height: 38px;
+  color: #806748;
+  background: #f5f1eb;
+  border: 1px solid #eee7dc;
+  border-radius: 11px;
+}
+
+.stat-value {
+  margin: 19px 0 15px;
+  color: #282921;
+  font-size: clamp(23px, 2vw, 29px);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -1px;
+  overflow-wrap: anywhere;
+}
+
+.stat-bottom {
+  min-height: 20px;
+  align-items: center;
+  gap: 8px;
+}
+
+.stat-bottom > span:first-child {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  max-width: 100%;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.stat-description {
+  color: #96938a;
+  font-size: 9px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.positive-change {
+  color: #64816a;
+}
+
+.negative-change {
+  color: #b45d52;
+}
+
+.neutral-change {
+  color: #9a896f;
+}
+
+@media (max-width: 1100px) {
+  .stats-grid {
+    gap: 15px;
+  }
+}
+
+@media (max-width: 760px) {
+  .stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .stat-card {
+    padding: 16px;
+  }
+
+  .stat-value {
+    margin: 15px 0 12px;
+    font-size: 23px;
+  }
+
+  .stat-description {
+    font-size: 9px;
+  }
+}
+
+@media (max-width: 400px) {
+  .stats-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .stat-card {
+    padding: 18px;
+  }
+
+  .stat-value {
+    font-size: 25px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stat-card,
+  .stat-card:hover {
+    transition: none;
+    transform: none;
+  }
+}
+
+
+/* Phase 11 — KPI finishing refinements */
+
+.stat-title {
+  font-size: 12px;
+}
+
+.stat-description {
+  font-size: 10px;
+}
+
+/* Balance the final two KPI cards on desktop */
+@media (min-width: 1101px) {
+  .stats-grid > .stat-card:nth-last-child(2) {
+    grid-column: 2;
+  }
+
+  .stats-grid > .stat-card:last-child {
+    grid-column: 3;
+  }
+}
+
+/* Restore normal grid placement on smaller screens */
+@media (max-width: 1100px) {
+  .stats-grid > .stat-card:nth-last-child(2),
+  .stats-grid > .stat-card:last-child {
+    grid-column: auto;
+  }
+}
+
+
+/* =========================================
+   PHASE 11 — KPI RESPONSIVE FINISHING
+   ========================================= */
+
+.stat-title {
+  font-size: 12px;
+}
+
+.stat-description {
+  font-size: 10px;
+}
+
+/* Desktop: four columns, with final two centered */
+@media (min-width: 1101px) {
+  .stats-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    align-items: stretch;
+  }
+
+  .stats-grid > .stat-card:nth-last-child(2) {
+    grid-column: 2;
+  }
+
+  .stats-grid > .stat-card:last-child {
+    grid-column: 3;
+  }
+}
+
+/* Tablet and smaller laptop */
+@media (max-width: 1100px) {
+  .stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .stats-grid > .stat-card:nth-last-child(2),
+  .stats-grid > .stat-card:last-child {
+    grid-column: auto;
+  }
+}
+
+/* Small mobile */
+@media (max-width: 400px) {
+  .stats-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .stat-card {
+    padding: 18px;
+  }
+
+  .stat-value {
+    font-size: 25px;
+  }
+}
+
+
+/* =========================================
+   PHASE 11 — PREMIUM REVENUE ANALYTICS
+   ========================================= */
+
+.revenue-panel {
+  padding: 25px;
+  border-color: #eae7df;
+  border-radius: 15px;
+  box-shadow: 0 4px 18px rgba(40, 41, 33, 0.025);
+}
+
+.revenue-heading {
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.revenue-heading h3 {
+  margin-top: 8px;
+  color: #282921;
+  font-size: 21px;
+  font-weight: 600;
+}
+
+.revenue-subtitle {
+  margin-top: 7px !important;
+  color: #99958b !important;
+  font-size: 11px !important;
+}
+
+.revenue-filter {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.revenue-filter label {
+  color: #99958b;
+  font-size: 9px;
+  font-weight: 600;
+}
+
+.revenue-filter .period-select {
+  min-width: 118px;
+  min-height: 34px;
+  padding: 7px 10px;
+  color: #69583f;
+  background: #fbfaf7;
+  border: 1px solid #e9e4db;
+  border-radius: 8px;
+  font-size: 10px;
+  cursor: pointer;
+}
+
+.revenue-total {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 25px 0 12px;
+}
+
+.revenue-total-label {
+  display: block;
+  margin-bottom: 6px;
+  color: #969187;
+  font-size: 10px;
+  font-weight: 500;
+}
+
+.revenue-total h2 {
+  margin: 0;
+  color: #282921;
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -1px;
+}
+
+.revenue-total-caption {
+  padding-bottom: 4px;
+  color: #8a816f;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.analytics-chart {
+  height: 235px;
+  margin-top: 17px;
+}
+
+.analytics-svg {
+  overflow: hidden;
+}
+
+.revenue-grid-line {
+  stroke: #eeeae2;
+  stroke-width: 1;
+  stroke-dasharray: 3 6;
+}
+
+.revenue-axis-label {
+  fill: #a09b90;
+  font-family: "DM Sans", sans-serif;
+  font-size: 10px;
+}
+
+.revenue-date-label {
+  font-size: 9px;
+}
+
+@media (max-width: 600px) {
+  .revenue-panel {
+    padding: 18px;
+  }
+
+  .revenue-heading h3 {
+    font-size: 18px;
+  }
+
+  .revenue-total h2 {
+    font-size: 26px;
+  }
+
+  .analytics-chart {
+    height: 200px;
+  }
+
+  .revenue-axis-label {
+    font-size: 9px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .revenue-panel {
+    transition: none;
+  }
+}
+
+
+/* =========================================
+   PHASE 11 — PREMIUM ORDER SUMMARY
+   ========================================= */
+
+.order-panel {
+  padding: 25px;
+}
+
+.order-panel .panel-heading {
+  align-items: flex-start;
+}
+
+.order-summary-subtitle {
+  margin: 7px 0 0;
+  color: #96938a;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.order-heading-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 39px;
+  height: 39px;
+  flex-shrink: 0;
+  color: #806748;
+  background: #f5f1eb;
+  border: 1px solid #eee7dc;
+  border-radius: 11px;
+}
+
+.order-total {
+  margin: 28px 0 19px;
+}
+
+.order-total h2 {
+  font-size: 38px;
+  font-weight: 700;
+  letter-spacing: -1.5px;
+}
+
+.order-total span {
+  display: block;
+  margin-top: 5px;
+  color: #96938a;
+  font-size: 11px;
+}
+
+.progress-track {
+  display: flex;
+  align-items: stretch;
+  gap: 4px;
+  height: 10px;
+  margin: 0;
+  overflow: hidden;
+  border-radius: 20px;
+  background: #f0eee8;
+}
+
+.progress-track > div {
+  min-width: 0;
+  flex: 0 0 auto;
+  border-radius: 20px;
+  transition: width 0.45s ease;
+}
+
+.progress-completed {
+  background: #806748;
+}
+
+.progress-pending {
+  background: #d5ad75;
+}
+
+.progress-delivered {
+  background: #d9d9d0;
+}
+
+.order-legend {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  margin-top: 23px;
+}
+
+.legend-item {
+  min-height: 43px;
+  padding: 8px 0;
+  border-bottom: 1px solid #f0eee9;
+  font-size: 11px;
+}
+
+.legend-item:last-child {
+  border-bottom: none;
+}
+
+.legend-label {
+  gap: 10px;
+  color: #77746b;
+}
+
+.legend-dot {
+  width: 8px;
+  height: 8px;
+  flex-shrink: 0;
+}
+
+.legend-values {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.legend-percentage {
+  color: #a09b90;
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+}
+
+.legend-item strong {
+  min-width: 18px;
+  color: #39372f;
+  font-size: 12px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 760px) {
+  .order-panel {
+    padding: 20px;
+  }
+
+  .order-total {
+    margin: 22px 0 17px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .progress-track > div {
+    transition: none;
+  }
+}
+
+
+/* =========================================
+   PHASE 11 — PREMIUM CUSTOMER DIRECTORY
+   ========================================= */
+
+.customers-panel {
+  border: 1px solid #eae7df;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 4px 20px rgba(40, 41, 33, 0.035);
+}
+
+.customers-heading {
+  padding: 25px 25px 22px;
+}
+
+.customers-heading h3 {
+  font-family: var(--font-editorial);
+  font-size: 21px;
+  font-weight: 600;
+  letter-spacing: -0.35px;
+}
+
+.customers-heading p {
+  margin-top: 8px;
+  color: #89867d;
+  font-size: 12px;
+}
+
+.customers-heading .secondary-button {
+  min-height: 39px;
+  padding: 0 14px;
+  border-color: #e9e3d9;
+  border-radius: 9px;
+  color: #806748;
+  font-size: 11px;
+  font-weight: 600;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.customers-heading .secondary-button:hover {
+  background: #f8f5ef;
+  border-color: #d9cbbb;
+}
+
+.customers-panel .table-toolbar {
+  padding: 15px 25px;
+  background: #fdfcf9;
+  border-top: 1px solid #f0ede6;
+  border-bottom: 1px solid #f0ede6;
+}
+
+.customers-panel .search-box {
+  width: min(360px, 100%);
+  min-height: 40px;
+  padding: 0 13px;
+  border: 1px solid #e9e6df;
+  border-radius: 9px;
+  background: #fff;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.customers-panel .search-box:focus-within {
+  border-color: #b38a5c;
+  box-shadow: 0 0 0 3px rgba(179, 138, 92, 0.10);
+}
+
+.customers-panel .search-box input {
+  font-size: 11px;
+}
+
+.customers-panel .sort-button {
+  min-height: 40px;
+  padding: 0 13px;
+  border-radius: 9px;
+  font-size: 11px;
+  font-weight: 500;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.customers-panel .sort-button:hover {
+  background: #f8f5ef;
+  border-color: #d9cbbb;
+}
+
+.customers-panel .table-wrapper table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.customers-panel .table-wrapper thead {
+  background: #faf9f6;
+}
+
+.customers-panel .table-wrapper th {
+  padding: 16px 19px;
+  color: #898477;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.9px;
+  border-bottom: 1px solid #eeeae2;
+}
+
+.customers-panel .table-wrapper td {
+  padding: 15px 19px;
+  border-bottom: 1px solid #f1efe9;
+  color: #716e65;
+  font-size: 11px;
+  vertical-align: middle;
+}
+
+.customers-panel .table-wrapper tbody tr {
+  transition: background 0.18s ease;
+}
+
+.customers-panel .table-wrapper tbody tr:hover {
+  background: #fcfbf8;
+}
+
+.customers-panel .table-wrapper tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.customers-panel .customer-avatar {
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
+  border: 1px solid #e9e0d3;
+  background: #f4efe7;
+  color: #806748;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.customers-panel .customer-name strong {
+  color: #302e27;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.customers-panel .customer-name span {
+  color: #99958b;
+  font-size: 10px;
+}
+
+.customers-panel .customer-id {
+  color: #927b5c;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+}
+
+.customers-panel .table-footer {
+  padding: 16px 25px;
+  border-top: 1px solid #f0ede6;
+  background: #fdfcf9;
+  color: #89867d;
+  font-size: 10px;
+}
+
+@media (max-width: 760px) {
+  .customers-heading {
+    padding: 20px 17px;
+  }
+
+  .customers-panel .table-toolbar {
+    padding: 14px 17px;
+  }
+
+  .customers-panel .table-footer {
+    padding: 14px 17px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .customers-panel *,
+  .customers-panel *::before,
+  .customers-panel *::after {
+    transition: none !important;
+  }
+}
+
+
+/* PHASE 11 — FINAL DESKTOP SIDEBAR POSITION FIX */
+
+@media screen and (min-width: 761px) {
+  .sidebar {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    bottom: 0 !important;
+
+    width: 255px !important;
+    height: 100vh !important;
+    height: 100dvh !important;
+    min-height: 0 !important;
+
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+
+    z-index: 1000 !important;
+  }
+
+  .app-container {
+    display: block !important;
+    min-height: 100vh;
+  }
+
+  .main-content {
+    width: calc(100% - 255px) !important;
+    margin-left: 255px !important;
+    min-width: 0;
+  }
+}
+
+@media screen and (max-width: 760px) {
+  .app-container {
+    display: flex;
+  }
+
+  .main-content {
+    width: 100%;
+    margin-left: 0;
+  }
+}
+
+
+/* PHASE 11.4E-3 — global dashboard and settings surfaces */
+.panel,
+.stat-card,
+.settings-card,
+.settings-preferences-card,
+.report-panel,
+.report-filter-panel,
+.dashboard-list-panel,
+.notification-panel,
+.revenue-panel,
+.insights-panel,
+.repeat-customers-panel,
+.placeholder-panel {
+  border-color: var(--color-border);
+  transition: border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.stat-card:hover,
+.settings-card:hover,
+.report-panel:hover,
+.dashboard-list-panel:hover,
+.notification-panel:hover,
+.revenue-panel:hover,
+.insights-panel:hover,
+.repeat-customers-panel:hover {
+  border-color: var(--color-border-hover);
+}

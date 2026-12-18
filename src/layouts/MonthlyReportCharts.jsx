@@ -1,4 +1,5 @@
 
+import { motion, useReducedMotion } from "motion/react";
 import { IndianRupee, Users } from "lucide-react";
 import { formatINR } from "../utils/currencyUtils";
 
@@ -8,6 +9,8 @@ function MonthlyReportCharts({
   highestCustomerGrowth,
   totalNewCustomers,
 }) {
+  const shouldReduceMotion = useReducedMotion();
+
   return (
     <>
       {/* MONTHLY ORDER VALUE */}
@@ -36,13 +39,17 @@ function MonthlyReportCharts({
               <span>{month.label}</span>
 
               <div className="report-bar-track">
-                <div
+                <motion.div
+                  key={`order-${month.monthKey}-${month.orderValue}`}
                   className="report-bar"
-                  style={{
-                    width: `${
-                      (month.orderValue / highestMonthlyValue) *
-                      100
-                    }%`,
+                  initial={shouldReduceMotion ? false : { width: 0 }}
+                  animate={{
+                    width: `${highestMonthlyValue > 0 ? (month.orderValue / highestMonthlyValue) * 100 : 0}%`,
+                  }}
+                  transition={{
+                    duration: shouldReduceMotion ? 0 : 0.65,
+                    delay: shouldReduceMotion ? 0 : 0.04,
+                    ease: [0.22, 1, 0.36, 1],
                   }}
                 />
               </div>
@@ -92,13 +99,17 @@ function MonthlyReportCharts({
               <span>{month.label}</span>
 
               <div className="report-bar-track">
-                <div
+                <motion.div
+                  key={`customers-${month.monthKey}-${month.customerCount}`}
                   className="report-bar customer-growth-bar"
-                  style={{
-                    width: `${
-                      (month.customerCount / highestCustomerGrowth) *
-                      100
-                    }%`,
+                  initial={shouldReduceMotion ? false : { width: 0 }}
+                  animate={{
+                    width: `${highestCustomerGrowth > 0 ? (month.customerCount / highestCustomerGrowth) * 100 : 0}%`,
+                  }}
+                  transition={{
+                    duration: shouldReduceMotion ? 0 : 0.65,
+                    delay: shouldReduceMotion ? 0 : 0.04,
+                    ease: [0.22, 1, 0.36, 1],
                   }}
                 />
               </div>

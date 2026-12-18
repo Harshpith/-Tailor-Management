@@ -1,0 +1,177 @@
+/*
+ * THREAD & NEEDLE — Phase 11.6E
+ * Shared card interaction, matched to RepeatCustomers.jsx.
+ *
+ * Reference behaviour:
+ * - Repeat customer cards use Motion whileHover={{ y: -3 }}.
+ * - Other cards use the independent CSS translate property so existing
+ *   Motion entrance animations and transforms are not overwritten.
+ * - All cards share the Oxblood border and refined elevation shadow.
+ */
+
+:root {
+  --tn-card-hover-border: #6b3b45;
+  --tn-card-hover-shadow: 0 9px 22px rgba(40, 41, 33, 0.055);
+  --tn-card-hover-motion: 340ms cubic-bezier(0.22, 1, 0.36, 1);
+  --tn-card-hover-detail: 180ms ease;
+}
+
+/*
+ * Actual card/panel classes found in the uploaded project source.
+ * `repeat-customer-card` is excluded from the lift because its JSX already
+ * has the reference Motion whileHover y:-3 animation.
+ */
+:is(
+  .ui-card,
+  .tailor-card,
+  .stat-card,
+  .stats-grid > .stat-card,
+  .orders-stat-card,
+  .orders-list-card,
+  .orders-detail-panel,
+  .garment-stat-card,
+  .garment-template-card,
+  .staff-stat-card,
+  .staff-form-card,
+  .staff-table-card,
+  .activity-stat-card,
+  .activity-records-panel,
+  .customer-summary-card,
+  .customer-profile-card,
+  .customer-measurement-card,
+  .customer-form-card,
+  .customer-table-card,
+  .customers-panel,
+  .measurement-overview-card,
+  .measurement-info-card,
+  .measurement-form-card,
+  .measurement-history-card,
+  .measurement-progress-panel,
+  .measurement-record,
+  .verification-stat,
+  .verification-record,
+  .settings-card,
+  .settings-preferences-card,
+  .settings-note,
+  .report-panel,
+  .report-filter-panel,
+  .report-summary,
+  .dashboard-list-panel,
+  .notification-panel,
+  .order-panel,
+  .revenue-panel,
+  .insights-panel,
+  .recent-orders-panel,
+  .repeat-customers-panel
+) {
+  transition:
+    border-color var(--tn-card-hover-detail),
+    box-shadow var(--tn-card-hover-detail),
+    translate var(--tn-card-hover-motion);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  :is(
+    .ui-card,
+    .tailor-card,
+    .stat-card,
+    .stats-grid > .stat-card,
+    .orders-stat-card,
+    .orders-list-card,
+    .orders-detail-panel,
+    .garment-stat-card,
+    .garment-template-card,
+    .staff-stat-card,
+    .staff-form-card,
+    .staff-table-card,
+    .activity-stat-card,
+    .activity-records-panel,
+    .customer-summary-card,
+    .customer-profile-card,
+    .customer-measurement-card,
+    .customer-form-card,
+    .customer-table-card,
+    .customers-panel,
+    .measurement-overview-card,
+    .measurement-info-card,
+    .measurement-form-card,
+    .measurement-history-card,
+    .measurement-progress-panel,
+    .measurement-record,
+    .verification-stat,
+    .verification-record,
+    .settings-card,
+    .settings-preferences-card,
+    .settings-note,
+    .report-panel,
+    .report-filter-panel,
+    .report-summary,
+    .dashboard-list-panel,
+    .notification-panel,
+    .order-panel,
+    .revenue-panel,
+    .insights-panel,
+    .recent-orders-panel,
+    .repeat-customers-panel
+  ):hover {
+    border-color: var(--tn-card-hover-border);
+    box-shadow: var(--tn-card-hover-shadow);
+    translate: 0 -3px;
+  }
+
+  /* The reference cards already animate their lift with Motion in JSX. */
+  .repeat-customer-card:hover {
+    border-color: var(--tn-card-hover-border);
+    box-shadow: var(--tn-card-hover-shadow);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(
+    .ui-card,
+    .tailor-card,
+    .stat-card,
+    .stats-grid > .stat-card,
+    .orders-stat-card,
+    .orders-list-card,
+    .orders-detail-panel,
+    .garment-stat-card,
+    .garment-template-card,
+    .staff-stat-card,
+    .staff-form-card,
+    .staff-table-card,
+    .activity-stat-card,
+    .activity-records-panel,
+    .customer-summary-card,
+    .customer-profile-card,
+    .customer-measurement-card,
+    .customer-form-card,
+    .customer-table-card,
+    .customers-panel,
+    .measurement-overview-card,
+    .measurement-info-card,
+    .measurement-form-card,
+    .measurement-history-card,
+    .measurement-progress-panel,
+    .measurement-record,
+    .verification-stat,
+    .verification-record,
+    .settings-card,
+    .settings-preferences-card,
+    .settings-note,
+    .report-panel,
+    .report-filter-panel,
+    .report-summary,
+    .dashboard-list-panel,
+    .notification-panel,
+    .order-panel,
+    .revenue-panel,
+    .insights-panel,
+    .recent-orders-panel,
+    .repeat-customers-panel,
+    .repeat-customer-card
+  ) {
+    transition: none !important;
+    translate: none !important;
+  }
+}

@@ -38,6 +38,8 @@ function DashboardStats({
         description="Registered customers"
         icon={Users}
         trend="up"
+        countValue={totalCustomers}
+        animationDelay={0}
       />
 
       <StatCard
@@ -47,6 +49,9 @@ function DashboardStats({
         description="Compared with last month"
         icon={IndianRupee}
         trend={orderValueTrend}
+        countValue={currentMonthOrderValue}
+        formatValue={formatINR}
+        animationDelay={0.035}
       />
 
       <StatCard
@@ -56,6 +61,8 @@ function DashboardStats({
         description="Monthly order count"
         icon={ShoppingBag}
         trend={orderCountTrend}
+        countValue={currentMonthOrders.length}
+        animationDelay={0.07}
       />
 
       <StatCard
@@ -65,6 +72,9 @@ function DashboardStats({
         description="Average value per order"
         icon={IndianRupee}
         trend="neutral"
+        countValue={averageOrderValue}
+        formatValue={formatINR}
+        animationDelay={0.105}
       />
 
       <StatCard
@@ -74,6 +84,8 @@ function DashboardStats({
         description="Compared with last month"
         icon={Users}
         trend={customerGrowthTrend}
+        countValue={currentMonthNewCustomers}
+        animationDelay={0.14}
       />
 
       <StatCard
@@ -83,6 +95,8 @@ function DashboardStats({
         description="Customers with multiple orders"
         icon={Users}
         trend="up"
+        countValue={returningCustomers}
+        animationDelay={0.175}
       />
 
       <StatCard
@@ -92,6 +106,9 @@ function DashboardStats({
         description="Percentage of returning customers"
         icon={Activity}
         trend="neutral"
+        countValue={repeatCustomerRate}
+        formatValue={(number) => `${number.toFixed(1)}%`}
+        animationDelay={0.21}
       />
 
       <StatCard
@@ -101,6 +118,8 @@ function DashboardStats({
         description="Successfully verified"
         icon={CheckCircle2}
         trend="up"
+        countValue={approvedMeasurements}
+        animationDelay={0.245}
       />
 
       <StatCard
@@ -110,6 +129,8 @@ function DashboardStats({
         description="Awaiting approval"
         icon={Clock}
         trend="neutral"
+        countValue={pendingMeasurements}
+        animationDelay={0.28}
       />
 
       <StatCard
@@ -119,6 +140,9 @@ function DashboardStats({
         description="Value of all orders"
         icon={IndianRupee}
         trend="up"
+        countValue={totalOrderValue}
+        formatValue={formatINR}
+        animationDelay={0.315}
       />
     </section>
   );
