@@ -595,7 +595,7 @@ function Measurements() {
         className="measurements-heading"
         initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.38, ease: "easeOut" }}
+        transition={{ duration: shouldReduceMotion ? 0 : 0.38, ease: "easeOut" }}
       >
         <div>
           <p className="measurements-eyebrow">ATELIER WORKSPACE / CLIENT FITTINGS</p>
@@ -609,19 +609,19 @@ function Measurements() {
       </motion.div>
 
       <div className="measurement-overview-grid">
-        <motion.div className="measurement-info-card measurement-overview-card measurement-overview-total" initial={shouldReduceMotion ? false : { opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.38, delay: shouldReduceMotion ? 0 : 0.04 }}>
+        <motion.div className="measurement-info-card measurement-overview-card measurement-overview-total" initial={shouldReduceMotion ? false : { opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: shouldReduceMotion ? 0 : 0.38, delay: shouldReduceMotion ? 0 : 0.04 }}>
           <div className="measurement-info-icon"><Ruler size={21} /></div>
           <div><span>Total records</span><h3>{records.length}</h3><small>Saved measurement records</small></div>
         </motion.div>
-        <motion.div className="measurement-info-card measurement-overview-card" initial={shouldReduceMotion ? false : { opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.38, delay: shouldReduceMotion ? 0 : 0.09 }}>
+        <motion.div className="measurement-info-card measurement-overview-card" initial={shouldReduceMotion ? false : { opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: shouldReduceMotion ? 0 : 0.38, delay: shouldReduceMotion ? 0 : 0.09 }}>
           <div className="measurement-info-icon measurement-info-icon-pending"><ClipboardList size={20} /></div>
           <div><span>Pending review</span><h3>{pendingRecordCount}</h3><small>Awaiting approval</small></div>
         </motion.div>
-        <motion.div className="measurement-info-card measurement-overview-card" initial={shouldReduceMotion ? false : { opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.38, delay: shouldReduceMotion ? 0 : 0.14 }}>
+        <motion.div className="measurement-info-card measurement-overview-card" initial={shouldReduceMotion ? false : { opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: shouldReduceMotion ? 0 : 0.38, delay: shouldReduceMotion ? 0 : 0.14 }}>
           <div className="measurement-info-icon measurement-info-icon-approved"><ClipboardList size={20} /></div>
           <div><span>Approved</span><h3>{approvedRecordCount}</h3><small>Verified measurement records</small></div>
         </motion.div>
-        <motion.div className="measurement-info-card measurement-overview-card" initial={shouldReduceMotion ? false : { opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.38, delay: shouldReduceMotion ? 0 : 0.19 }}>
+        <motion.div className="measurement-info-card measurement-overview-card" initial={shouldReduceMotion ? false : { opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: shouldReduceMotion ? 0 : 0.38, delay: shouldReduceMotion ? 0 : 0.19 }}>
           <div className="measurement-info-icon"><UserRound size={20} /></div>
           <div><span>Client records</span><h3>{customers.length}</h3><small>Available customer profiles</small></div>
         </motion.div>
@@ -649,7 +649,7 @@ function Measurements() {
         className="measurement-form-card"
         initial={shouldReduceMotion ? false : { opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.42, delay: shouldReduceMotion ? 0 : 0.12 }}
+        transition={{ duration: shouldReduceMotion ? 0 : 0.42, delay: shouldReduceMotion ? 0 : 0.12 }}
       >
         <div className="measurement-section-heading">
           <div className="measurement-heading-icon">
@@ -882,7 +882,7 @@ function Measurements() {
                               key={field.key}
                               initial={shouldReduceMotion ? false : { opacity: 0, y: 8 }}
                               animate={{ opacity: 1, y: 0 }}
-                              transition={{ duration: 0.24, delay: shouldReduceMotion ? 0 : Math.min(index * 0.025, 0.25) }}
+                              transition={{ duration: shouldReduceMotion ? 0 : 0.24, delay: shouldReduceMotion ? 0 : Math.min(index * 0.025, 0.25) }}
                             >
                               <label htmlFor={`measurement-input-${field.key}`}>
                                 {field.label || field.name}
@@ -1072,7 +1072,7 @@ function Measurements() {
         className="measurement-history-card"
         initial={shouldReduceMotion ? false : { opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.42, delay: shouldReduceMotion ? 0 : 0.18 }}
+        transition={{ duration: shouldReduceMotion ? 0 : 0.42, delay: shouldReduceMotion ? 0 : 0.18 }}
       >
         <div className="measurement-history-heading">
           <div>

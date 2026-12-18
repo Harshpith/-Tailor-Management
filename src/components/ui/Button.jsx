@@ -1,5 +1,4 @@
-
-import { motion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 
 const variants = {
   primary: "ui-button-primary",
@@ -21,6 +20,7 @@ function Button({
   onClick,
   ...props
 }) {
+  const shouldReduceMotion = useReducedMotion();
   const sizeClass = `ui-button-${size}`;
   const variantClass = variants[variant] || variants.primary;
 
@@ -29,9 +29,9 @@ function Button({
       type={type}
       disabled={disabled || loading}
       onClick={onClick}
-      whileHover={!disabled && !loading ? { y: -1 } : undefined}
-      whileTap={!disabled && !loading ? { scale: 0.98 } : undefined}
-      transition={{ duration: 0.16, ease: "easeOut" }}
+      whileHover={!shouldReduceMotion && !disabled && !loading ? { y: -1 } : undefined}
+      whileTap={!shouldReduceMotion && !disabled && !loading ? { scale: 0.98 } : undefined}
+      transition={{ duration: shouldReduceMotion ? 0 : 0.16, ease: "easeOut" }}
       className={`ui-button ${variantClass} ${sizeClass} ${className}`}
       {...props}
     >

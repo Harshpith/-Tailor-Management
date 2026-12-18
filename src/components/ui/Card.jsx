@@ -1,5 +1,4 @@
-
-import { motion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 
 function Card({
   children,
@@ -8,12 +7,16 @@ function Card({
   interactive = false,
   ...props
 }) {
+  const shouldReduceMotion = useReducedMotion();
   const Component = interactive ? motion.div : "div";
 
   const motionProps = interactive
     ? {
-        whileHover: { y: -2 },
-        transition: { duration: 0.18, ease: "easeOut" },
+        whileHover: shouldReduceMotion ? undefined : { y: -2 },
+        transition: {
+          duration: shouldReduceMotion ? 0 : 0.18,
+          ease: "easeOut",
+        },
       }
     : {};
 

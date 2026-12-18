@@ -294,7 +294,7 @@ function Verification({ role }) {
         className="verification-heading"
         initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.36, ease: "easeOut" }}
+        transition={{ duration: shouldReduceMotion ? 0 : 0.36, ease: "easeOut" }}
       >
         <div>
           <p className="verification-eyebrow">QUALITY CONTROL / FITTING RECORDS</p>
@@ -308,14 +308,14 @@ function Verification({ role }) {
       </motion.header>
 
       {error && (
-        <motion.div className="verification-message verification-message-error" role="alert" initial={shouldReduceMotion ? false : { opacity: 0, y: -5 }} animate={{ opacity: 1, y: 0 }}>
+        <motion.div className="verification-message verification-message-error" role="alert" initial={shouldReduceMotion ? false : { opacity: 0, y: -5 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: shouldReduceMotion ? 0 : 0.2 }}>
           <XCircle size={17} />
           <span>{error}</span>
           <button type="button" aria-label="Dismiss error" onClick={() => setError("")}><X size={16} /></button>
         </motion.div>
       )}
       {success && (
-        <motion.div className="verification-message verification-message-success" role="status" initial={shouldReduceMotion ? false : { opacity: 0, y: -5 }} animate={{ opacity: 1, y: 0 }}>
+        <motion.div className="verification-message verification-message-success" role="status" initial={shouldReduceMotion ? false : { opacity: 0, y: -5 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: shouldReduceMotion ? 0 : 0.2 }}>
           <CheckCircle2 size={17} />
           <span>{success}</span>
           <button type="button" aria-label="Dismiss message" onClick={() => setSuccess("")}><X size={16} /></button>
@@ -331,7 +331,7 @@ function Verification({ role }) {
               key={stat.label}
               initial={shouldReduceMotion ? false : { opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.34, delay: shouldReduceMotion ? 0 : index * 0.06 }}
+              transition={{ duration: shouldReduceMotion ? 0 : 0.34, delay: shouldReduceMotion ? 0 : index * 0.06 }}
             >
               <span className="verification-stat-icon"><Icon size={20} strokeWidth={1.8} /></span>
               <div className="verification-stat-copy">
@@ -446,7 +446,7 @@ function Verification({ role }) {
                   key={record._id}
                   initial={shouldReduceMotion ? false : { opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.28, delay: shouldReduceMotion ? 0 : Math.min(index * 0.035, 0.2) }}
+                  transition={{ duration: shouldReduceMotion ? 0 : 0.28, delay: shouldReduceMotion ? 0 : Math.min(index * 0.035, 0.2) }}
                 >
                   <div className="verification-record-topline">
                     <div className="verification-record-identity">
